@@ -1,0 +1,2844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — Learning Commons Center LIMS</title>
+    <link rel="icon" type="image/png" href="../assets/img/learning-commons-logo.png">
+    <style>
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f5f5;
+            color: #1f2937;
+            overflow-x: hidden;
+        }
+
+        .topbar {
+            background: #6d0707;
+            color: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            min-height: 68px;
+        }
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .brand-left img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+        .brand-title {
+            font-size: 19px;
+            font-weight: 900;
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+        .brand-sub {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            opacity: 0.92;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 82px;
+            right: 24px;
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 390px;
+            width: calc(100% - 32px);
+            pointer-events: none;
+        }
+        .toast-card {
+            pointer-events: auto;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-left: 5px solid #16a34a;
+            border-radius: 10px;
+            padding: 13px 14px;
+            box-shadow: 0 12px 28px rgba(17, 24, 39, 0.22);
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            animation: toastSlideIn 0.2s ease-out;
+        }
+        .toast-card.err {
+            border-left-color: #dc2626;
+        }
+        .toast-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: 14px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .toast-card.err .toast-icon {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .toast-content {
+            flex: 1;
+            min-width: 0;
+        }
+        .toast-title {
+            font-size: 12.5px;
+            font-weight: 900;
+            color: #111827;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 2px;
+        }
+        .toast-msg {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #374151;
+            line-height: 1.45;
+            word-break: break-word;
+        }
+        .toast-close {
+            background: transparent;
+            border: none;
+            color: #6b7280;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 4px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        .toast-close:hover {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-logout {
+            background: #ffffff;
+            color: #6d0707;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            min-height: 36px;
+        }
+        .btn-logout:hover { background: #f3f4f6; }
+        .btn-logout:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .btn-primary {
+            background: #6d0707;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            padding: 9px 16px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            min-height: 36px;
+        }
+        .btn-primary:hover { background: #530505; }
+        .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .btn-secondary {
+            background: #374151;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 34px;
+        }
+        .btn-secondary:hover { background: #1f2937; }
+        .btn-secondary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .btn-outline {
+            background: #ffffff;
+            color: #6d0707;
+            border: 1.5px solid #6d0707;
+            border-radius: 4px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            min-height: 34px;
+        }
+        .btn-outline:hover {
+            background: #6d0707;
+            color: #ffffff;
+        }
+        .btn-outline:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .btn-danger {
+            background: #ffffff;
+            color: #b91c1c;
+            border: 1.5px solid #b91c1c;
+            border-radius: 4px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            min-height: 34px;
+        }
+        .btn-danger:hover {
+            background: #b91c1c;
+            color: #ffffff;
+        }
+        .btn-danger:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .app-shell {
+            display: grid;
+            grid-template-columns: 260px minmax(0, 1fr);
+            width: 100%;
+            min-height: calc(100vh - 68px);
+            padding: 18px 24px 28px;
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .sidebar {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 86px;
+            align-self: start;
+        }
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            padding: 11px 14px;
+            margin-bottom: 4px;
+            border: none;
+            border-left: 3px solid transparent;
+            border-radius: 6px;
+            background: transparent;
+            color: #111827;
+            font-size: 14px;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .nav-item:last-child { margin-bottom: 0; }
+        .nav-item:hover { background: #f3f4f6; }
+        .nav-item.active {
+            background: #fdf2f2;
+            border-left: 3px solid #6d0707;
+            color: #6d0707;
+            font-weight: 800;
+        }
+        .nav-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 8px 6px;
+        }
+
+        .main-col {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .panel {
+            display: none;
+            background: #ffffff;
+            border: 1.5px solid #610505dc;
+            border-radius: 8px;
+            padding: 24px 28px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            overflow-x: auto;
+        }
+        .panel.active {
+            display: block;
+            flex: 1;
+            min-height: calc(100vh - 104px);
+        }
+        .panel h2 {
+            margin: 0 0 18px;
+            font-size: 22px;
+            font-weight: 900;
+            color: #111827;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            margin-bottom: 16px;
+        }
+        .field {
+            min-width: 180px;
+            flex: 1;
+        }
+        .field--compact {
+            max-width: 220px;
+            margin-bottom: 14px;
+        }
+        .field--modal {
+            margin-bottom: 16px;
+        }
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+        .field input,
+        .field select {
+            width: 100%;
+            height: 40px;
+            padding: 0 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 14px;
+            background: #ffffff;
+            color: #111827;
+        }
+
+        .info-banner {
+            background: #f9fafb;
+            border-left: 4px solid #6d0707;
+            border-radius: 4px;
+            padding: 10px 14px;
+            font-size: 12.5px;
+            color: #374151;
+            margin-bottom: 16px;
+        }
+
+        .report-look-box {
+            margin-top: 20px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            padding: 20px 22px;
+        }
+        .report-look-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #111827;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .report-look-title {
+            margin: 0 0 4px;
+            font-size: 17px;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #111827;
+        }
+        .report-look-meta {
+            font-size: 12px;
+            color: #4b5563;
+        }
+        .report-look-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .student-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .stat-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-top: 3px solid #6d0707;
+            border-radius: 6px;
+            padding: 16px 18px;
+            text-align: center;
+        }
+        .stat-box span {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #4b5563;
+        }
+        .stat-box strong {
+            display: block;
+            margin-top: 6px;
+            font-size: 28px;
+            font-weight: 900;
+            color: #111827;
+        }
+
+        .help-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+        .help-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-top: 3px solid #6d0707;
+            border-radius: 8px;
+            padding: 18px 20px;
+        }
+        .help-card h3 {
+            margin: 0 0 10px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #111827;
+            text-transform: uppercase;
+        }
+        .help-card p,
+        .help-card li {
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #374151;
+        }
+        .help-card ul,
+        .help-card ol {
+            margin: 8px 0 0;
+            padding-left: 20px;
+        }
+        .help-card li { margin-bottom: 6px; }
+        .faq-heading {
+            margin: 0 0 10px;
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #111827;
+        }
+        .faq-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            background: #ffffff;
+        }
+        .faq-item strong {
+            display: block;
+            font-size: 14px;
+            color: #6d0707;
+            margin-bottom: 4px;
+        }
+        .faq-item p {
+            margin: 0;
+            font-size: 13.5px;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            text-align: left;
+            font-size: 12px;
+            font-weight: 800;
+            color: #111827;
+            padding: 11px 10px;
+            border-bottom: 1.5px solid #e5e7eb;
+            white-space: nowrap;
+        }
+        td {
+            padding: 11px 10px;
+            font-size: 12.5px;
+            color: #374151;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        .status-note {
+            display: block;
+            margin-top: 4px;
+            font-size: 11px;
+            color: #6b7280;
+            line-height: 1.35;
+        }
+        .pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .pill-unavail { background: #fee2e2; color: #991b1b; }
+        .pill-avail { background: #dcfce7; color: #166534; }
+        .pill-approved { background: #fef3c7; color: #92400e; }
+        .pill-picked { background: #dbeafe; color: #1e40af; }
+        .pill-overdue { background: #fee2e2; color: #b91c1c; }
+        .pill-muted { background: #f3f4f6; color: #4b5563; }
+
+        .inline-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .inline-control input[type="date"] {
+            height: 34px;
+            padding: 0 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 24, 39, 0.58);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 60;
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+        .modal-card {
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 10px;
+            border-top: 4px solid #6d0707;
+            padding: 20px 22px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+        .modal-card h3 {
+            margin: 0 0 8px;
+            font-size: 17px;
+            font-weight: 900;
+            color: #111827;
+        }
+        .modal-card p {
+            margin: 0 0 14px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #374151;
+        }
+        .modal-summary {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #1f2937;
+        }
+        .modal-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 900px) {
+            .app-shell {
+                grid-template-columns: 1fr;
+                padding: 12px;
+                gap: 14px;
+                min-height: auto;
+            }
+            .sidebar {
+                position: static;
+                padding: 8px;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+            }
+            .nav-item {
+                width: auto;
+                flex: 0 0 auto;
+                margin-bottom: 0;
+                padding: 9px 12px;
+                font-size: 13px;
+                white-space: nowrap;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+                border-radius: 6px;
+            }
+            .nav-item.active {
+                border-left: none;
+                border-bottom: 3px solid #6d0707;
+            }
+            .nav-divider {
+                width: 1px;
+                height: 24px;
+                margin: 0 4px;
+                flex-shrink: 0;
+            }
+            .panel.active {
+                min-height: auto;
+                padding: 16px;
+            }
+            .panel h2 {
+                font-size: 18px;
+                margin-bottom: 14px;
+            }
+            .form-grid,
+            .help-grid,
+            .stats-grid,
+            .modal-form-grid,
+            .student-stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .field--compact {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .topbar {
+                padding: 10px 14px;
+                min-height: 60px;
+            }
+            .toast-container {
+                top: 70px;
+                right: 16px;
+                left: 16px;
+                max-width: none;
+                width: auto;
+            }
+            .brand-left {
+                gap: 8px;
+            }
+            .brand-left img {
+                width: 34px;
+                height: 34px;
+            }
+            .brand-title {
+                font-size: 14px;
+            }
+            .brand-sub {
+                font-size: 9.5px;
+            }
+            .btn-logout {
+                padding: 7px 11px;
+                font-size: 11.5px;
+            }
+            .toolbar-row .field {
+                min-width: 100%;
+            }
+            .toolbar-row > button,
+            #uploadBookForm > button[type="submit"],
+            .modal-actions > button {
+                width: 100%;
+            }
+
+            table, thead, tbody, th, tr, td {
+                display: block;
+                width: 100%;
+            }
+            thead {
+                display: none;
+            }
+            tbody tr {
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                padding: 10px 12px;
+                margin-bottom: 12px;
+                background: #fafafa;
+            }
+            tbody tr:last-child {
+                margin-bottom: 0;
+            }
+            td {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 7px 0;
+                border-bottom: 1px solid #eceff3;
+                text-align: right;
+                font-size: 13px;
+            }
+            td:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+            td::before {
+                content: attr(data-label);
+                font-weight: 800;
+                font-size: 11px;
+                text-transform: uppercase;
+                color: #4b5563;
+                text-align: left;
+                flex-shrink: 0;
+            }
+            td[colspan] {
+                display: block;
+                text-align: center;
+                border-bottom: none;
+            }
+            td[colspan]::before {
+                display: none;
+            }
+            .inline-control {
+                justify-content: flex-end;
+                width: 100%;
+            }
+            .inline-control button {
+                flex: 1 1 auto;
+            }
+        }
+
+        @media print {
+            @page {
+                margin: 14mm;
+            }
+
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                min-height: auto !important;
+                overflow: visible !important;
+            }
+
+            body.printing-report > :not(#printSheet) {
+                display: none !important;
+            }
+
+            #printSheet {
+                display: block !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+
+            .print-header {
+                border-bottom: 2px solid #000000;
+                padding-bottom: 8px;
+                margin-bottom: 14px;
+            }
+
+            .print-title {
+                font-size: 17px;
+                font-weight: 900;
+                text-transform: uppercase;
+                margin: 0 0 3px;
+            }
+
+            .print-meta {
+                font-size: 11.5px;
+                color: #374151;
+            }
+
+            .print-stats {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+                margin-bottom: 14px;
+            }
+
+            .print-stat {
+                border: 1px solid #9ca3af;
+                border-top: 2px solid #000000;
+                padding: 8px 10px;
+                text-align: center;
+            }
+
+            .print-stat span {
+                display: block;
+                font-size: 10px;
+                font-weight: 800;
+                text-transform: uppercase;
+            }
+
+            .print-stat strong {
+                display: block;
+                font-size: 18px;
+                margin-top: 3px;
+            }
+
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 11px;
+            }
+
+            .print-table th,
+            .print-table td {
+                border: 1px solid #9ca3af;
+                padding: 6px 8px;
+                text-align: left;
+                color: #000000;
+            }
+
+            .print-table th {
+                background: #f3f4f6;
+                font-weight: 800;
+            }
+        }
+
+        #printSheet {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand-left">
+            <img src="../assets/img/zppsu-logo.png" alt="ZPPSU Logo">
+            <img src="../assets/img/learning-commons-logo.png" alt="Learning Commons Logo">
+            <div>
+                <div class="brand-title">Learning Commons Center</div>
+                <div class="brand-sub">Admin &amp; Librarian Management Console</div>
+            </div>
+        </div>
+        <button type="button" id="logoutBtn" class="btn-logout">Log out</button>
+    </header>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="app-shell">
+        <aside class="sidebar" aria-label="Admin Menu">
+            <button type="button" class="nav-item active" data-target="panelUpload">Upload Book</button>
+            <button type="button" class="nav-item" data-target="panelCatalogue">Book Catalogue</button>
+            <button type="button" class="nav-item" data-target="panelReservations">Reservations &amp; Pickup</button>
+            <button type="button" class="nav-item" data-target="panelLoans">Active Loans</button>
+            <button type="button" class="nav-item" data-target="panelStudents">Student Records</button>
+            <div class="nav-divider"></div>
+            <button type="button" class="nav-item" data-target="panelReport">Printable Report</button>
+            <button type="button" class="nav-item" data-target="panelHelp">Help &amp; About</button>
+        </aside>
+
+        <main class="main-col">
+            <section id="panelUpload" class="panel active">
+                <h2>Upload Book to Catalogue</h2>
+                <form id="uploadBookForm">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="bookTitle">Book Title *</label>
+                            <input type="text" id="bookTitle" required placeholder="e.g. Intro to Database Systems">
+                        </div>
+                        <div class="field">
+                            <label for="bookAuthor">Author *</label>
+                            <input type="text" id="bookAuthor" required placeholder="e.g. R. Elmasri">
+                        </div>
+                        <div class="field">
+                            <label for="bookSubject">Subject *</label>
+                            <input type="text" id="bookSubject" required placeholder="e.g. Database / IT / Math">
+                        </div>
+                        <div class="field">
+                            <label for="bookAccession">Accession No.</label>
+                            <input type="text" id="bookAccession" placeholder="e.g. ACC-2026-001">
+                        </div>
+                        <div class="field">
+                            <label for="bookCopies">Total Copies *</label>
+                            <input type="number" id="bookCopies" min="0" value="1" required>
+                        </div>
+                        <div class="field">
+                            <label for="bookAvailability">Availability</label>
+                            <select id="bookAvailability">
+                                <option value="Available">Available</option>
+                                <option value="Unavailable">Unavailable</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="uploadBookBtn">Upload Book</button>
+                </form>
+            </section>
+
+            <section id="panelCatalogue" class="panel">
+                <h2>Book Catalogue &amp; Availability</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Book Title</th>
+                            <th>Author</th>
+                            <th>Subject</th>
+                            <th>Copies</th>
+                            <th>Availability</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="catalogueTbody">
+                        <tr><td colspan="6">Loading catalogue...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="panelReservations" class="panel">
+                <h2>Book Reservations &amp; Pickup Approval</h2>
+
+                <div class="toolbar-row">
+                    <div class="field">
+                        <label for="reservationStatusFilter">Filter by Status</label>
+                        <select id="reservationStatusFilter">
+                            <option value="ALL">All Pending / Approved / Unavailable</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved (Ready for Pickup)</option>
+                            <option value="unavailable">Unavailable</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="reservationSearchInput">Search Reservation</label>
+                        <input type="text" id="reservationSearchInput" placeholder="Name, Gmail, or book title">
+                    </div>
+                    <button type="button" class="btn-secondary" id="refreshReservationsBtn">Refresh</button>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Gmail</th>
+                            <th>Book</th>
+                            <th>Scheduled Pickup</th>
+                            <th>Actual Picked Up</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservationsTbody">
+                        <tr><td colspan="7">Loading reservations...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="panelLoans" class="panel">
+                <h2>Active Loans &amp; Due Date Monitor</h2>
+
+                <div class="toolbar-row">
+                    <div class="field">
+                        <label for="loanReminderFilter">Filter by Reminder Window</label>
+                        <select id="loanReminderFilter">
+                            <option value="ALL">All Active Loans</option>
+                            <option value="OVERDUE">OVERDUE</option>
+                            <option value="DUE_SOON">Due Soon (Within 3 Days)</option>
+                            <option value="NO_DUE">No Due Date Set</option>
+                            <option value="RETURNED">Returned</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="loanSearchInput">Search Loan</label>
+                        <input type="text" id="loanSearchInput" placeholder="Borrower, Gmail, or book title">
+                    </div>
+                    <button type="button" class="btn-secondary" id="refreshLoansBtn">Refresh Loans</button>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Borrower</th>
+                            <th>Gmail</th>
+                            <th>Book</th>
+                            <th>Picked Up At</th>
+                            <th>Set Due Date (Admin Only)</th>
+                            <th>Reminder Window</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="loansTbody">
+                        <tr><td colspan="7">Loading active loans...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="panelStudents" class="panel">
+                <h2>Student Records</h2>
+
+                <div class="toolbar-row">
+                    <div class="field">
+                        <label for="departmentFilterSelect">Filter by Department</label>
+                        <select id="departmentFilterSelect">
+                            <option value="ALL">All Departments</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="programFilterSelect">Filter by Program / Course</label>
+                        <select id="programFilterSelect">
+                            <option value="ALL">All Programs / Courses</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="studentSearchInput">Search Student</label>
+                        <input type="text" id="studentSearchInput" placeholder="Name, ID, or email">
+                    </div>
+                    <button type="button" class="btn-secondary" id="resetStudentFiltersBtn">Reset Filters</button>
+                </div>
+
+                <div class="student-stats-grid">
+                    <div class="stat-box"><span>Total Students</span><strong id="totalStudentsCount">0</strong></div>
+                    <div class="stat-box"><span>Active Accounts</span><strong id="activeStudentsCount">0</strong></div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Number</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Program / Course</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTbody">
+                        <tr><td colspan="6">Loading student records...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="panelReport" class="panel">
+                <h2>Printable Reports</h2>
+                <div class="info-banner">
+                    <strong>Report Generator:</strong> Select a report type, click <strong>Report</strong> to load the report look, then click <strong>Print</strong> inside the report view.
+                </div>
+
+                <div class="toolbar-row">
+                    <div class="field">
+                        <label for="reportTypeSelect">Report Type</label>
+                        <select id="reportTypeSelect">
+                            <option value="BOOKS_INVENTORY">Books Inventory Report</option>
+                            <option value="RETURNED_RECORDS">Returned Books Records Report</option>
+                        </select>
+                    </div>
+                    <div class="field" id="subjectFilterField">
+                        <label for="filterSubject">Filter by Subject</label>
+                        <select id="filterSubject">
+                            <option value="ALL">All Subjects</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn-primary" id="openReportLookBtn">Report</button>
+                </div>
+
+                <div id="reportLookContainer" class="report-look-box" style="display: none;">
+                    <div class="report-look-top">
+                        <div>
+                            <h3 id="reportLookTitle" class="report-look-title">Report Preview</h3>
+                            <div id="reportLookMeta" class="report-look-meta"></div>
+                        </div>
+                        <div class="report-look-actions">
+                            <button type="button" class="btn-primary" id="printReportBtn">Print</button>
+                            <button type="button" class="btn-secondary" id="closeReportLookBtn">Hide Report</button>
+                        </div>
+                    </div>
+
+                    <div id="reportLookStats" class="stats-grid"></div>
+                    <div id="reportLookTableWrap"></div>
+                </div>
+            </section>
+
+            <section id="panelHelp" class="panel">
+                <h2>Help Center &amp; About System</h2>
+
+                <div class="help-grid">
+                    <div class="help-card">
+                        <h3>About &amp; Purpose of the Library System</h3>
+                        <p>
+                            The <strong>Library Information Management System (LIMS)</strong> supports the
+                            <strong>Learning Commons Center</strong> at Zamboanga Peninsula Polytechnic
+                            State University (ZPPSU) by organizing library resource records, simplifying book
+                            searching and circulation tracking, monitoring resource availability, and
+                            generating library reports.
+                        </p>
+                        <ul>
+                            <li>Library Functions: Cataloguing &amp; searching, borrowing, returning, inventory, and reports</li>
+                            <li>Circulation Support: Individual user accounts, Gmail due-date reminders, and overdue status monitoring</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-card">
+                        <h3>Need Help / Contact the Library</h3>
+                        <p>
+                            Students, faculty members, and staff who need help with book availability,
+                            reservations, active loans, or due dates can reach the Learning Commons team:
+                        </p>
+                        <ul>
+                            <li>Library Office: Learning Commons Center, ZPPSU Campus</li>
+                            <li>Email Support: learningcommons@zppsu.edu.ph</li>
+                            <li>Library Hours: Monday – Friday, 8:00 AM – 5:00 PM</li>
+                            <li>Reminder: Bring your valid ZPPSU school ID when visiting the Learning Commons Center to claim reserved books or check borrowed items</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-card">
+                        <h3>How to Use (Students &amp; Faculty Borrowers)</h3>
+                        <ol>
+                            <li>Sign in with your individual library account</li>
+                            <li>Search the book catalogue by title, author, subject/topic, or accession number</li>
+                            <li>Reserve an available book and claim it at the Learning Commons Center counter on your scheduled pickup date</li>
+                            <li>Track your borrowed books and watch for Gmail due-date reminders so items are returned on time</li>
+                        </ol>
+                    </div>
+
+                    <div class="help-card">
+                        <h3>How to Use (Library Staff &amp; Admins)</h3>
+                        <ol>
+                            <li>Upload Book: Catalogue new books with title, author, subject, accession number, and copy count</li>
+                            <li>Book Catalogue: Check copy counts, edit book details, delete entries, and toggle book availability status</li>
+                            <li>Reservations &amp; Pickup: Approve reservations, handle unavailable requests automatically or manually, or confirm pickups to move items to Active Loans</li>
+                            <li>Active Loans, Student Records &amp; Report: Set due dates, track overdue loans, mark returns, send Gmail reminders, review student accounts, and print library reports</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <h3 class="faq-heading">Student Help Center — Library FAQs</h3>
+                <div class="faq-item">
+                    <strong>Why does a library book show as Unavailable?</strong>
+                    <p>A book shows as unavailable when all copies are currently reserved or checked out, or when library staff sets its availability to unavailable.</p>
+                </div>
+                <div class="faq-item">
+                    <strong>How do due-date reminders and overdue statuses work?</strong>
+                    <p>Once a due date is assigned to an active loan, the system tracks whether the borrowed book is on track, due soon, or overdue so borrowers and staff can manage returns smoothly.</p>
+                </div>
+                <div class="faq-item">
+                    <strong>What if my borrower details or loan record looks incorrect?</strong>
+                    <p>Visit or email the Learning Commons Center with your ID number, full name, and registered email address so library staff can verify your account and loan record.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="printSheet" aria-hidden="true"></div>
+
+    <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+        <div class="modal-card">
+            <h3 id="confirmModalTitle">Confirm Action</h3>
+            <p id="confirmModalDesc">Are you sure you want to proceed?</p>
+            <div id="confirmModalDetails" class="modal-summary"></div>
+            <div id="confirmModalExtraField" class="field field--modal" style="display:none;">
+                <label for="confirmActualPickupDate">Actual Picked Up Date</label>
+                <input type="date" id="confirmActualPickupDate">
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="cancelConfirmBtn" class="btn-secondary">Cancel</button>
+                <button type="button" id="proceedConfirmBtn" class="btn-primary">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editBookModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editBookModalTitle">
+        <div class="modal-card">
+            <h3 id="editBookModalTitle">Edit Book Details</h3>
+            <p>Update the catalogue record for this book.</p>
+            <form id="editBookForm">
+                <input type="hidden" id="editBookId">
+                <div class="modal-form-grid">
+                    <div class="field">
+                        <label for="editBookTitle">Book Title *</label>
+                        <input type="text" id="editBookTitle" required>
+                    </div>
+                    <div class="field">
+                        <label for="editBookAuthor">Author *</label>
+                        <input type="text" id="editBookAuthor" required>
+                    </div>
+                    <div class="field">
+                        <label for="editBookSubject">Subject *</label>
+                        <input type="text" id="editBookSubject" required>
+                    </div>
+                    <div class="field">
+                        <label for="editBookAccession">Accession No.</label>
+                        <input type="text" id="editBookAccession">
+                    </div>
+                    <div class="field">
+                        <label for="editBookTotalCopies">Total Copies *</label>
+                        <input type="number" id="editBookTotalCopies" min="0" required>
+                    </div>
+                    <div class="field">
+                        <label for="editBookAvailCopies">Available Copies *</label>
+                        <input type="number" id="editBookAvailCopies" min="0" required>
+                    </div>
+                </div>
+                <div class="field field--compact">
+                    <label for="editBookAvailability">Availability</label>
+                    <select id="editBookAvailability">
+                        <option value="Available">Available</option>
+                        <option value="Unavailable">Unavailable</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancelEditBookBtn" class="btn-secondary">Cancel</button>
+                    <button type="submit" id="saveEditBookBtn" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db } from "../assets/js/firebase-config.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+        import {
+            collection,
+            getDocs,
+            getDoc,
+            addDoc,
+            doc,
+            updateDoc,
+            deleteDoc,
+            query,
+            where,
+            increment,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        const LOGIN_URL = "../index.html";
+        const ADMIN_CONSOLE_URL = "./dashboard.html";
+        const PICKED_UP_STATUSES = new Set(["picked_up", "picked up", "borrowed"]);
+        const APPROVED_STATUSES = new Set(["approved"]);
+        const UNAVAILABLE_STATUSES = new Set(["unavailable", "out_of_stock", "no_copy", "disapproved", "declined"]);
+        const UNAVAILABLE_REASON = "Unavailable — no copies are currently available because another borrower reserved or checked out the copy.";
+
+        const dom = {
+            logoutBtn: document.getElementById("logoutBtn"),
+            toastContainer: document.getElementById("toastContainer"),
+            navItems: document.querySelectorAll(".nav-item"),
+            panels: document.querySelectorAll(".panel"),
+
+            reportTypeSelect: document.getElementById("reportTypeSelect"),
+            subjectFilterField: document.getElementById("subjectFilterField"),
+            filterSubject: document.getElementById("filterSubject"),
+            openReportLookBtn: document.getElementById("openReportLookBtn"),
+            reportLookContainer: document.getElementById("reportLookContainer"),
+            reportLookTitle: document.getElementById("reportLookTitle"),
+            reportLookMeta: document.getElementById("reportLookMeta"),
+            reportLookStats: document.getElementById("reportLookStats"),
+            reportLookTableWrap: document.getElementById("reportLookTableWrap"),
+            printReportBtn: document.getElementById("printReportBtn"),
+            closeReportLookBtn: document.getElementById("closeReportLookBtn"),
+            printSheet: document.getElementById("printSheet"),
+
+            uploadForm: document.getElementById("uploadBookForm"),
+            uploadBtn: document.getElementById("uploadBookBtn"),
+            catalogueTbody: document.getElementById("catalogueTbody"),
+
+            reservationsTbody: document.getElementById("reservationsTbody"),
+            reservationStatusFilter: document.getElementById("reservationStatusFilter"),
+            reservationSearchInput: document.getElementById("reservationSearchInput"),
+            refreshReservationsBtn: document.getElementById("refreshReservationsBtn"),
+
+            loansTbody: document.getElementById("loansTbody"),
+            loanReminderFilter: document.getElementById("loanReminderFilter"),
+            loanSearchInput: document.getElementById("loanSearchInput"),
+            refreshLoansBtn: document.getElementById("refreshLoansBtn"),
+
+            departmentFilter: document.getElementById("departmentFilterSelect"),
+            programFilter: document.getElementById("programFilterSelect"),
+            studentSearchInput: document.getElementById("studentSearchInput"),
+            resetStudentFiltersBtn: document.getElementById("resetStudentFiltersBtn"),
+            totalStudentsCount: document.getElementById("totalStudentsCount"),
+            activeStudentsCount: document.getElementById("activeStudentsCount"),
+            studentsTbody: document.getElementById("studentsTbody"),
+
+            confirmModal: document.getElementById("confirmModal"),
+            confirmModalTitle: document.getElementById("confirmModalTitle"),
+            confirmModalDesc: document.getElementById("confirmModalDesc"),
+            confirmModalDetails: document.getElementById("confirmModalDetails"),
+            confirmModalExtraField: document.getElementById("confirmModalExtraField"),
+            confirmActualPickupDate: document.getElementById("confirmActualPickupDate"),
+            cancelConfirmBtn: document.getElementById("cancelConfirmBtn"),
+            proceedConfirmBtn: document.getElementById("proceedConfirmBtn"),
+
+            editBookModal: document.getElementById("editBookModal"),
+            editBookForm: document.getElementById("editBookForm"),
+            editBookId: document.getElementById("editBookId"),
+            editBookTitle: document.getElementById("editBookTitle"),
+            editBookAuthor: document.getElementById("editBookAuthor"),
+            editBookSubject: document.getElementById("editBookSubject"),
+            editBookAccession: document.getElementById("editBookAccession"),
+            editBookTotalCopies: document.getElementById("editBookTotalCopies"),
+            editBookAvailCopies: document.getElementById("editBookAvailCopies"),
+            editBookAvailability: document.getElementById("editBookAvailability"),
+            cancelEditBookBtn: document.getElementById("cancelEditBookBtn"),
+            saveEditBookBtn: document.getElementById("saveEditBookBtn")
+        };
+
+        const state = {
+            books: [],
+            reservations: [],
+            activeLoans: [],
+            students: [],
+            pendingConfirmAction: null,
+            activePanelId: "panelUpload",
+            isReportLookVisible: false
+        };
+
+        let isVerifiedAdmin = false;
+        let isLoggingOut = false;
+
+        function esc(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function showPopupNotification(type, message) {
+            if (!dom.toastContainer) return;
+            const isOk = type === "ok";
+            const toast = document.createElement("div");
+            toast.className = `toast-card ${isOk ? "ok" : "err"}`;
+            toast.setAttribute("role", "status");
+            toast.innerHTML = `
+                <div class="toast-icon" aria-hidden="true">${esc(isOk ? "✓" : "!")}</div>
+                <div class="toast-content">
+                    <div class="toast-title">${esc(isOk ? "Success" : "Error")}</div>
+                    <div class="toast-msg">${esc(message)}</div>
+                </div>
+                <button type="button" class="toast-close" aria-label="Close notification">&times;</button>
+            `;
+
+            const removeToast = () => {
+                if (toast.isConnected) toast.remove();
+            };
+
+            toast.querySelector(".toast-close")?.addEventListener("click", removeToast);
+            dom.toastContainer.prepend(toast);
+            setTimeout(removeToast, 5000);
+        }
+
+        function parseDate(value) {
+            if (!value) return null;
+            const date = typeof value?.toDate === "function" ? value.toDate() : new Date(value);
+            return Number.isNaN(date.getTime()) ? null : date;
+        }
+
+        function formatDateTime(value) {
+            const date = parseDate(value);
+            if (!date) return value ? String(value) : "-";
+            return date.toLocaleString("en-US", {
+                month: "short",
+                day: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true
+            });
+        }
+
+        function formatDateISO(value) {
+            const date = parseDate(value);
+            if (!date) return value ? String(value) : "-";
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, "0");
+            const d = String(date.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseDateInputAsDate(dateStr) {
+            if (!dateStr) return new Date();
+            const parts = String(dateStr).split("-").map(Number);
+            if (parts.length === 3 && parts.every((n) => !Number.isNaN(n))) {
+                const now = new Date();
+                return new Date(parts[0], parts[1] - 1, parts[2], now.getHours(), now.getMinutes(), now.getSeconds());
+            }
+            const parsed = new Date(dateStr);
+            return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+        }
+
+        function openConfirmModal({
+            title,
+            description,
+            detailsHtml,
+            confirmLabel,
+            danger,
+            pickupDateDefault,
+            onConfirm
+        }) {
+            dom.confirmModalTitle.textContent = title;
+            dom.confirmModalDesc.textContent = description;
+            dom.confirmModalDetails.innerHTML = detailsHtml;
+
+            if (typeof pickupDateDefault === "string") {
+                dom.confirmModalExtraField.style.display = "block";
+                dom.confirmActualPickupDate.value = pickupDateDefault;
+            } else {
+                dom.confirmModalExtraField.style.display = "none";
+                dom.confirmActualPickupDate.value = "";
+            }
+
+            dom.proceedConfirmBtn.textContent = confirmLabel || "Confirm";
+            dom.proceedConfirmBtn.className = danger ? "btn-danger" : "btn-primary";
+            dom.proceedConfirmBtn.disabled = false;
+            dom.cancelConfirmBtn.disabled = false;
+            state.pendingConfirmAction = onConfirm;
+            dom.confirmModal.classList.add("open");
+        }
+
+        function closeConfirmModal() {
+            dom.confirmModal.classList.remove("open");
+            dom.confirmModalExtraField.style.display = "none";
+            dom.confirmActualPickupDate.value = "";
+            state.pendingConfirmAction = null;
+        }
+
+        dom.cancelConfirmBtn?.addEventListener("click", closeConfirmModal);
+        dom.confirmModal?.addEventListener("click", (e) => {
+            if (e.target === dom.confirmModal) closeConfirmModal();
+        });
+
+        dom.proceedConfirmBtn?.addEventListener("click", async () => {
+            if (typeof state.pendingConfirmAction !== "function") {
+                closeConfirmModal();
+                return;
+            }
+            dom.proceedConfirmBtn.disabled = true;
+            dom.cancelConfirmBtn.disabled = true;
+            try {
+                await state.pendingConfirmAction(dom.confirmActualPickupDate.value || "");
+                closeConfirmModal();
+            } catch (err) {
+                console.error("Confirmed action failed:", err);
+                dom.proceedConfirmBtn.disabled = false;
+                dom.cancelConfirmBtn.disabled = false;
+            }
+        });
+
+        function closeEditBookModal() {
+            dom.editBookModal.classList.remove("open");
+            dom.editBookForm.reset();
+        }
+
+        dom.cancelEditBookBtn?.addEventListener("click", closeEditBookModal);
+        dom.editBookModal?.addEventListener("click", (e) => {
+            if (e.target === dom.editBookModal) closeEditBookModal();
+        });
+
+        function getBookTitle(item) {
+            return item?.title || item?.book_title || "Untitled";
+        }
+
+        function getBorrowerName(item) {
+            return item?.full_name || item?.reserved_by || item?.borrower_name || item?.student_name || "Borrower";
+        }
+
+        function getBorrowerEmail(item) {
+            return String(item?.gmail || item?.email || item?.student_email || "").trim();
+        }
+
+        function normalizeReservationStatus(rawStatus) {
+            const s = String(rawStatus || "pending").trim().toLowerCase();
+            if (PICKED_UP_STATUSES.has(s)) return "picked_up";
+            if (APPROVED_STATUSES.has(s)) return "approved";
+            if (s === "cancelled") return "cancelled";
+            if (UNAVAILABLE_STATUSES.has(s)) return "unavailable";
+            return "pending";
+        }
+
+        function extractBookMetrics(book) {
+            const totalCopies = Math.max(0, Number(book.total_copies ?? book.available_copies ?? 0));
+            const rawStatus = String(book.status || "").toLowerCase();
+            const explicitlyUnavailable = rawStatus === "unavailable" || book.available === false;
+            const availableCopies = explicitlyUnavailable
+                ? 0
+                : Math.min(totalCopies, Math.max(0, Number(book.available_copies ?? totalCopies)));
+            const isAvailable = !explicitlyUnavailable && availableCopies > 0;
+
+            return {
+                title: getBookTitle(book),
+                author: book.author || "-",
+                subject: String(book.subject || "General").trim() || "General",
+                accessionNo: book.accession_no || "-",
+                totalCopies,
+                availableCopies,
+                isAvailable
+            };
+        }
+
+        function findMatchedBookForReservation(resItem) {
+            const linkedBookId = resItem?.book_id || resItem?.bookId || "";
+            if (linkedBookId) {
+                const byId = state.books.find((b) => b.id === linkedBookId);
+                if (byId) return byId;
+            }
+            const targetTitle = getBookTitle(resItem).trim().toLowerCase();
+            if (!targetTitle) return null;
+            return state.books.find((b) => getBookTitle(b).trim().toLowerCase() === targetTitle) || null;
+        }
+
+        function isBookCurrentlyUnavailable(resItem) {
+            const matchedBook = findMatchedBookForReservation(resItem);
+            if (!matchedBook) return false;
+            return !extractBookMetrics(matchedBook).isAvailable;
+        }
+
+        function setActiveSection(targetId) {
+            state.activePanelId = targetId;
+            dom.navItems.forEach((item) => {
+                const isMatch = item.dataset.target === targetId;
+                item.classList.toggle("active", isMatch);
+                item.setAttribute("aria-pressed", String(isMatch));
+                if (isMatch && window.innerWidth <= 900) {
+                    item.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                }
+            });
+            dom.panels.forEach((panel) => {
+                panel.classList.toggle("active", panel.id === targetId);
+            });
+        }
+
+        function lockHistoryToConsole() {
+            if (!isVerifiedAdmin || isLoggingOut) return;
+            try {
+                window.history.pushState({ adminConsole: true }, "", window.location.href);
+            } catch (_) {
+            }
+        }
+
+        function enforceConsoleStay() {
+            if (isLoggingOut) return;
+            if (!window.location.pathname.endsWith("/dashboard.html")) {
+                window.location.replace(ADMIN_CONSOLE_URL);
+                return;
+            }
+            if (isVerifiedAdmin) {
+                setActiveSection(state.activePanelId || "panelUpload");
+                lockHistoryToConsole();
+            }
+        }
+
+        dom.logoutBtn?.addEventListener("click", async () => {
+            isLoggingOut = true;
+            isVerifiedAdmin = false;
+            dom.logoutBtn.disabled = true;
+            try {
+                await signOut(auth);
+                window.location.replace(LOGIN_URL);
+            } catch (err) {
+                console.error("Logout error:", err);
+                isLoggingOut = false;
+                dom.logoutBtn.disabled = false;
+            }
+        });
+
+        dom.navItems.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                if (btn.dataset.target) setActiveSection(btn.dataset.target);
+            });
+        });
+
+        window.addEventListener("popstate", () => {
+            if (isLoggingOut) return;
+            if (auth.currentUser && isVerifiedAdmin) {
+                enforceConsoleStay();
+            } else if (!auth.currentUser) {
+                window.location.replace(LOGIN_URL);
+            }
+        });
+
+        window.addEventListener("pageshow", () => {
+            if (isLoggingOut) return;
+            if (!window.location.pathname.endsWith("/dashboard.html")) {
+                window.location.replace(ADMIN_CONSOLE_URL);
+                return;
+            }
+            setActiveSection(state.activePanelId || "panelUpload");
+            if (isVerifiedAdmin) {
+                lockHistoryToConsole();
+            }
+        });
+
+        function getReturnedLoanRecords() {
+            return state.activeLoans.filter(
+                (item) => String(item.status || "").trim().toLowerCase() === "returned"
+            );
+        }
+
+        function buildReportPayload() {
+            const reportType = dom.reportTypeSelect?.value || "BOOKS_INVENTORY";
+            const generatedAt = new Date().toLocaleString("en-US", {
+                month: "short",
+                day: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true
+            });
+
+            if (reportType === "RETURNED_RECORDS") {
+                const returnedList = getReturnedLoanRecords();
+                const uniqueBooksCount = new Set(returnedList.map((r) => getBookTitle(r))).size;
+                const uniqueBorrowersCount = new Set(
+                    returnedList.map((r) => (getBorrowerEmail(r) || getBorrowerName(r)).toLowerCase())
+                ).size;
+
+                const stats = [
+                    { label: "Returned Records", value: returnedList.length },
+                    { label: "Returned Book Titles", value: uniqueBooksCount },
+                    { label: "Borrowers", value: uniqueBorrowersCount }
+                ];
+
+                const headers = [
+                    "Borrower",
+                    "Gmail",
+                    "Book Title",
+                    "Picked Up At",
+                    "Due Date",
+                    "Returned At"
+                ];
+
+                const mapReturnedRow = (item, includeLabels) => {
+                    const cells = [
+                        { label: "Borrower", text: getBorrowerName(item), bold: false },
+                        { label: "Gmail", text: getBorrowerEmail(item) || "Gmail Required", bold: false },
+                        { label: "Book Title", text: getBookTitle(item), bold: true },
+                        { label: "Picked Up At", text: item.picked_up_at ? formatDateISO(item.picked_up_at) : "-", bold: false },
+                        { label: "Due Date", text: item.due_date ? formatDateISO(item.due_date) : "-", bold: false },
+                        { label: "Returned At", text: item.returned_at ? formatDateISO(item.returned_at) : "Returned", bold: false }
+                    ];
+                    return `<tr>${cells.map((c) => {
+                        const attr = includeLabels ? ` data-label="${esc(c.label)}"` : "";
+                        const content = c.bold ? `<strong>${esc(c.text)}</strong>` : esc(c.text);
+                        return `<td${attr}>${content}</td>`;
+                    }).join("")}</tr>`;
+                };
+
+                const rowsHtml = returnedList.length
+                    ? returnedList.map((item) => mapReturnedRow(item, true)).join("")
+                    : `<tr><td colspan="6">No returned book records found yet.</td></tr>`;
+
+                const printRowsHtml = returnedList.length
+                    ? returnedList.map((item) => mapReturnedRow(item, false)).join("")
+                    : `<tr><td colspan="6">No returned book records found yet.</td></tr>`;
+
+                return {
+                    title: "Returned Books Records Report",
+                    meta: `ZPPSU Learning Commons Center \u2022 Report Type: Returned Records \u2022 Generated: ${generatedAt}`,
+                    stats,
+                    headers,
+                    rowsHtml,
+                    printRowsHtml
+                };
+            }
+
+            const selectedSubject = dom.filterSubject?.value || "ALL";
+            const filteredBooks = state.books
+                .map((book) => extractBookMetrics(book))
+                .filter((m) => selectedSubject === "ALL" || m.subject === selectedSubject);
+
+            const totals = filteredBooks.reduce(
+                (acc, m) => {
+                    acc.totalCopies += m.totalCopies;
+                    acc.availableCopies += m.availableCopies;
+                    return acc;
+                },
+                { totalCopies: 0, availableCopies: 0 }
+            );
+
+            const stats = [
+                { label: "Book Titles in Report", value: filteredBooks.length },
+                { label: "Total Book Copies", value: totals.totalCopies },
+                { label: "Available Copies", value: totals.availableCopies }
+            ];
+
+            const headers = [
+                "Book Title",
+                "Author",
+                "Subject",
+                "Accession No.",
+                "Total Copies",
+                "Available Copies"
+            ];
+
+            const mapBookRow = (m, includeLabels) => {
+                const cells = [
+                    { label: "Book Title", text: m.title, bold: true },
+                    { label: "Author", text: m.author, bold: false },
+                    { label: "Subject", text: m.subject, bold: false },
+                    { label: "Accession No.", text: m.accessionNo, bold: false },
+                    { label: "Total Copies", text: String(m.totalCopies), bold: false },
+                    { label: "Available Copies", text: String(m.availableCopies), bold: false }
+                ];
+                return `<tr>${cells.map((c) => {
+                    const attr = includeLabels ? ` data-label="${esc(c.label)}"` : "";
+                    const content = c.bold ? `<strong>${esc(c.text)}</strong>` : esc(c.text);
+                    return `<td${attr}>${content}</td>`;
+                }).join("")}</tr>`;
+            };
+
+            const rowsHtml = filteredBooks.length
+                ? filteredBooks.map((m) => mapBookRow(m, true)).join("")
+                : `<tr><td colspan="6">No books match the selected report filter.</td></tr>`;
+
+            const printRowsHtml = filteredBooks.length
+                ? filteredBooks.map((m) => mapBookRow(m, false)).join("")
+                : `<tr><td colspan="6">No books match the selected report filter.</td></tr>`;
+
+            return {
+                title: "Books Inventory Report",
+                meta: `ZPPSU Learning Commons Center \u2022 Subject: ${selectedSubject === "ALL" ? "All Subjects" : selectedSubject} \u2022 Generated: ${generatedAt}`,
+                stats,
+                headers,
+                rowsHtml,
+                printRowsHtml
+            };
+        }
+
+        function syncReportFilterControls() {
+            const isBooksInventory = (dom.reportTypeSelect?.value || "BOOKS_INVENTORY") === "BOOKS_INVENTORY";
+            if (dom.subjectFilterField) {
+                dom.subjectFilterField.style.display = isBooksInventory ? "" : "none";
+            }
+        }
+
+        function renderReportLook() {
+            if (!state.isReportLookVisible || !dom.reportLookContainer) return;
+
+            const payload = buildReportPayload();
+            dom.reportLookTitle.textContent = payload.title;
+            dom.reportLookMeta.textContent = payload.meta;
+            dom.reportLookStats.innerHTML = payload.stats
+                .map((s) => `<div class="stat-box"><span>${esc(s.label)}</span><strong>${esc(s.value)}</strong></div>`)
+                .join("");
+
+            dom.reportLookTableWrap.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>${payload.headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>
+                    </thead>
+                    <tbody>${payload.rowsHtml}</tbody>
+                </table>
+            `;
+            dom.reportLookContainer.style.display = "block";
+        }
+
+        function triggerCleanReportPrint() {
+            if (!dom.printSheet) {
+                window.print();
+                return;
+            }
+
+            const payload = buildReportPayload();
+
+            dom.printSheet.innerHTML = `
+                <div class="print-header">
+                    <h1 class="print-title">${esc(payload.title)}</h1>
+                    <div class="print-meta">${esc(payload.meta)}</div>
+                </div>
+                <div class="print-stats">
+                    ${payload.stats.map((s) => `
+                        <div class="print-stat"><span>${esc(s.label)}</span><strong>${esc(s.value)}</strong></div>
+                    `).join("")}
+                </div>
+                <table class="print-table">
+                    <thead>
+                        <tr>${payload.headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>
+                    </thead>
+                    <tbody>${payload.printRowsHtml}</tbody>
+                </table>
+            `;
+
+            const cleanup = () => {
+                document.body.classList.remove("printing-report");
+                if (dom.printSheet) dom.printSheet.innerHTML = "";
+                window.removeEventListener("afterprint", cleanup);
+            };
+
+            document.body.classList.add("printing-report");
+            window.addEventListener("afterprint", cleanup);
+            window.print();
+            setTimeout(cleanup, 1200);
+        }
+
+        dom.reportTypeSelect?.addEventListener("change", () => {
+            syncReportFilterControls();
+            if (state.isReportLookVisible) renderReportLook();
+        });
+
+        dom.openReportLookBtn?.addEventListener("click", () => {
+            state.isReportLookVisible = true;
+            renderReportLook();
+        });
+
+        dom.closeReportLookBtn?.addEventListener("click", () => {
+            state.isReportLookVisible = false;
+            if (dom.reportLookContainer) dom.reportLookContainer.style.display = "none";
+        });
+
+        dom.printReportBtn?.addEventListener("click", triggerCleanReportPrint);
+
+        function syncSubjectFilterDropdown() {
+            if (!dom.filterSubject) return;
+            const previous = dom.filterSubject.value || "ALL";
+            const subjects = Array.from(
+                new Set(state.books.map((b) => extractBookMetrics(b).subject))
+            ).sort((a, b) => a.localeCompare(b));
+
+            dom.filterSubject.innerHTML =
+                `<option value="ALL">All Subjects</option>` +
+                subjects.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+            dom.filterSubject.value = subjects.includes(previous) ? previous : "ALL";
+        }
+
+        function renderCatalogue() {
+            if (!dom.catalogueTbody) return;
+            if (!state.books.length) {
+                dom.catalogueTbody.innerHTML = `<tr><td colspan="6">No books in catalogue yet.</td></tr>`;
+                return;
+            }
+
+            dom.catalogueTbody.innerHTML = state.books.map((book) => {
+                const m = extractBookMetrics(book);
+                const displayedCopies = m.isAvailable ? m.availableCopies : m.totalCopies;
+
+                return `
+                    <tr>
+                        <td data-label="Book Title"><strong>${esc(m.title)}</strong></td>
+                        <td data-label="Author">${esc(m.author)}</td>
+                        <td data-label="Subject">${esc(m.subject)}</td>
+                        <td data-label="Copies">${esc(displayedCopies)}</td>
+                        <td data-label="Availability">
+                            <span class="pill ${m.isAvailable ? "pill-avail" : "pill-unavail"}">
+                                ${m.isAvailable ? "Available" : "Unavailable"}
+                            </span>
+                        </td>
+                        <td data-label="Actions">
+                            <div class="inline-control">
+                                <button type="button" class="btn-outline" data-toggle-book="${esc(book.id)}">
+                                    ${m.isAvailable ? "Mark Unavailable" : "Mark Available"}
+                                </button>
+                                <button type="button" class="btn-secondary" data-edit-book="${esc(book.id)}">Edit</button>
+                                <button type="button" class="btn-danger" data-delete-book="${esc(book.id)}">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        dom.catalogueTbody?.addEventListener("click", async (event) => {
+            const toggleBtn = event.target.closest("button[data-toggle-book]");
+            if (toggleBtn) {
+                const bookId = toggleBtn.dataset.toggleBook;
+                const book = state.books.find((b) => b.id === bookId);
+                if (!book) return;
+
+                const current = extractBookMetrics(book);
+                const nextAvailable = !current.isAvailable;
+                const restoredCopies = Math.max(1, current.totalCopies);
+                const nextAvailableCopies = nextAvailable ? restoredCopies : 0;
+
+                toggleBtn.disabled = true;
+                try {
+                    await updateDoc(doc(db, "books", bookId), {
+                        status: nextAvailable ? "available" : "unavailable",
+                        available: nextAvailable,
+                        total_copies: restoredCopies,
+                        available_copies: nextAvailableCopies
+                    });
+                    Object.assign(book, {
+                        status: nextAvailable ? "available" : "unavailable",
+                        available: nextAvailable,
+                        total_copies: restoredCopies,
+                        available_copies: nextAvailableCopies
+                    });
+
+                    if (!nextAvailable) {
+                        await syncUnavailablePendingReservations();
+                        renderReservations();
+                    }
+
+                    renderCatalogue();
+                    renderReportLook();
+                    showPopupNotification(
+                        "ok",
+                        `Updated "${current.title}" to ${nextAvailable ? "Available" : "Unavailable"}.`
+                    );
+                } catch (err) {
+                    console.error(err);
+                    showPopupNotification("err", "Failed to update availability: " + err.message);
+                    toggleBtn.disabled = false;
+                }
+                return;
+            }
+
+            const editBtn = event.target.closest("button[data-edit-book]");
+            if (editBtn) {
+                const book = state.books.find((b) => b.id === editBtn.dataset.editBook);
+                if (!book) return;
+                const m = extractBookMetrics(book);
+
+                dom.editBookId.value = book.id;
+                dom.editBookTitle.value = m.title;
+                dom.editBookAuthor.value = m.author === "-" ? "" : m.author;
+                dom.editBookSubject.value = m.subject === "General" ? "" : m.subject;
+                dom.editBookAccession.value = m.accessionNo === "-" ? "" : m.accessionNo;
+                dom.editBookTotalCopies.value = String(m.totalCopies);
+                dom.editBookAvailCopies.value = String(m.availableCopies);
+                dom.editBookAvailability.value = m.isAvailable ? "Available" : "Unavailable";
+                dom.editBookModal.classList.add("open");
+                return;
+            }
+
+            const deleteBtn = event.target.closest("button[data-delete-book]");
+            if (deleteBtn) {
+                const bookId = deleteBtn.dataset.deleteBook;
+                const book = state.books.find((b) => b.id === bookId);
+                if (!book) return;
+                const m = extractBookMetrics(book);
+
+                openConfirmModal({
+                    title: "Delete Book from Catalogue",
+                    description: "Are you sure you want to permanently remove this book from the catalogue?",
+                    detailsHtml: `
+                        <div><strong>Title:</strong> ${esc(m.title)}</div>
+                        <div><strong>Author:</strong> ${esc(m.author)}</div>
+                        <div><strong>Subject:</strong> ${esc(m.subject)}</div>
+                        <div><strong>Accession No.:</strong> ${esc(m.accessionNo)}</div>
+                    `,
+                    confirmLabel: "Delete Book",
+                    danger: true,
+                    onConfirm: async () => {
+                        await deleteDoc(doc(db, "books", bookId));
+                        state.books = state.books.filter((b) => b.id !== bookId);
+                        syncSubjectFilterDropdown();
+                        renderCatalogue();
+                        renderReportLook();
+                        showPopupNotification("ok", `Deleted "${m.title}" from the catalogue.`);
+                    }
+                });
+            }
+        });
+
+        dom.editBookForm?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const bookId = dom.editBookId.value;
+            const book = state.books.find((b) => b.id === bookId);
+            if (!book) return;
+
+            const title = dom.editBookTitle.value.trim();
+            const author = dom.editBookAuthor.value.trim();
+            const subject = dom.editBookSubject.value.trim() || "General";
+            const accessionNo = dom.editBookAccession.value.trim();
+            const totalCopies = Math.max(0, Number(dom.editBookTotalCopies.value ?? 0));
+            const rawAvailCopies = Math.max(0, Number(dom.editBookAvailCopies.value ?? 0));
+            const availChoice = dom.editBookAvailability.value;
+
+            const isAvailable = availChoice === "Available" && totalCopies > 0;
+            const availableCopies = isAvailable
+                ? Math.min(totalCopies, Math.max(1, rawAvailCopies))
+                : 0;
+
+            dom.saveEditBookBtn.disabled = true;
+            dom.saveEditBookBtn.textContent = "Saving...";
+
+            try {
+                const updatedFields = {
+                    title,
+                    author,
+                    subject,
+                    accession_no: accessionNo,
+                    total_copies: totalCopies,
+                    available_copies: availableCopies,
+                    status: isAvailable ? "available" : "unavailable",
+                    available: isAvailable
+                };
+
+                await updateDoc(doc(db, "books", bookId), updatedFields);
+                Object.assign(book, updatedFields);
+
+                if (!isAvailable) {
+                    await syncUnavailablePendingReservations();
+                    renderReservations();
+                }
+
+                syncSubjectFilterDropdown();
+                renderCatalogue();
+                renderReportLook();
+                closeEditBookModal();
+                showPopupNotification("ok", `Updated book details for "${title}".`);
+            } catch (err) {
+                console.error("Edit book error:", err);
+                showPopupNotification("err", "Failed to update book: " + err.message);
+            } finally {
+                dom.saveEditBookBtn.disabled = false;
+                dom.saveEditBookBtn.textContent = "Save Changes";
+            }
+        });
+
+        async function loadBooks() {
+            const snap = await getDocs(collection(db, "books"));
+            state.books = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            syncSubjectFilterDropdown();
+            renderCatalogue();
+            renderReportLook();
+        }
+
+        dom.uploadForm?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById("bookTitle")?.value.trim() || "";
+            const author = document.getElementById("bookAuthor")?.value.trim() || "";
+            const subject = document.getElementById("bookSubject")?.value.trim() || "General";
+            const accessionNo = document.getElementById("bookAccession")?.value.trim() || "";
+            const totalCopies = Math.max(0, Number(document.getElementById("bookCopies")?.value ?? 1));
+            const availChoice = document.getElementById("bookAvailability")?.value || "Available";
+
+            const isAvailable = availChoice === "Available" && totalCopies > 0;
+            const availableCopies = isAvailable ? totalCopies : 0;
+
+            dom.uploadBtn.disabled = true;
+            dom.uploadBtn.textContent = "Uploading...";
+
+            try {
+                const newBook = {
+                    title,
+                    author,
+                    subject,
+                    accession_no: accessionNo,
+                    total_copies: totalCopies,
+                    available_copies: availableCopies,
+                    status: isAvailable ? "available" : "unavailable",
+                    available: isAvailable,
+                    created_at: serverTimestamp()
+                };
+
+                const ref = await addDoc(collection(db, "books"), newBook);
+                state.books.unshift({ id: ref.id, ...newBook });
+
+                syncSubjectFilterDropdown();
+                renderCatalogue();
+                renderReportLook();
+                dom.uploadForm.reset();
+                document.getElementById("bookCopies").value = "1";
+                document.getElementById("bookAvailability").value = "Available";
+
+                showPopupNotification(
+                    "ok",
+                    `"${title}" is uploaded. Click "Book Catalogue" in the sidebar to view it.`
+                );
+            } catch (err) {
+                console.error("Upload book error:", err);
+                showPopupNotification("err", "Failed to upload book: " + err.message);
+            } finally {
+                dom.uploadBtn.disabled = false;
+                dom.uploadBtn.textContent = "Upload Book";
+            }
+        });
+
+        dom.filterSubject?.addEventListener("change", () => {
+            if (state.isReportLookVisible) renderReportLook();
+        });
+
+        function getReminderStatus(dueDateVal, itemStatus = "") {
+            if (String(itemStatus || "").toLowerCase() === "returned") {
+                return { code: "RETURNED", label: "Returned", pillClass: "pill-avail" };
+            }
+            const dueDateStr = dueDateVal ? formatDateISO(dueDateVal) : "";
+            if (!dueDateStr || dueDateStr === "-") {
+                return { code: "NO_DUE", label: "No Due Date Set", pillClass: "pill-muted" };
+            }
+            const due = new Date(`${dueDateStr}T23:59:59`);
+            if (Number.isNaN(due.getTime())) {
+                return { code: "NO_DUE", label: "No Due Date Set", pillClass: "pill-muted" };
+            }
+            const diffDays = Math.ceil((due.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+            if (diffDays < 0) return { code: "OVERDUE", label: "OVERDUE", pillClass: "pill-overdue" };
+            if (diffDays <= 3) return { code: "DUE_SOON", label: `Due in ${diffDays}d`, pillClass: "pill-picked" };
+            return { code: "ON_TRACK", label: `Due ${dueDateStr}`, pillClass: "pill-avail" };
+        }
+
+        function getReservationBadge(normStatus) {
+            if (normStatus === "approved") {
+                return { label: "Approved", pillClass: "pill-approved" };
+            }
+            if (normStatus === "cancelled") {
+                return { label: "Cancelled", pillClass: "pill-unavail" };
+            }
+            if (normStatus === "unavailable") {
+                return { label: "Unavailable", pillClass: "pill-unavail" };
+            }
+            return { label: "Pending", pillClass: "pill-muted" };
+        }
+
+        async function markReservationAsUnavailableDoc(resItem) {
+            await updateDoc(doc(db, "reservations", resItem.id), {
+                status: "unavailable",
+                status_reason: UNAVAILABLE_REASON,
+                updated_at: serverTimestamp()
+            });
+            resItem.status = "unavailable";
+            resItem.status_reason = UNAVAILABLE_REASON;
+        }
+
+        async function syncUnavailablePendingReservations() {
+            const targets = state.reservations.filter((r) => {
+                const isPending = normalizeReservationStatus(r.status) === "pending";
+                return isPending && isBookCurrentlyUnavailable(r);
+            });
+
+            if (!targets.length) return;
+
+            await Promise.all(
+                targets.map(async (r) => {
+                    try {
+                        await markReservationAsUnavailableDoc(r);
+                    } catch (err) {
+                        console.error("Failed to sync unavailable reservation:", r.id, err);
+                    }
+                })
+            );
+        }
+
+        function renderReservations() {
+            if (!dom.reservationsTbody) return;
+            const statusFilter = dom.reservationStatusFilter?.value || "ALL";
+            const queryText = String(dom.reservationSearchInput?.value || "").trim().toLowerCase();
+
+            const filtered = state.reservations.filter((r) => {
+                const isPending = normalizeReservationStatus(r.status) === "pending";
+                const effectiveNorm = isPending && isBookCurrentlyUnavailable(r)
+                    ? "unavailable"
+                    : normalizeReservationStatus(r.status);
+
+                if (effectiveNorm === "picked_up") return false;
+
+                if (statusFilter === "pending" && effectiveNorm !== "pending") return false;
+                if (statusFilter === "approved" && effectiveNorm !== "approved") return false;
+                if (statusFilter === "unavailable" && effectiveNorm !== "unavailable") return false;
+                if (statusFilter === "cancelled" && effectiveNorm !== "cancelled") return false;
+
+                if (!queryText) return true;
+                const haystack = `${getBorrowerName(r)} ${getBorrowerEmail(r)} ${getBookTitle(r)}`.toLowerCase();
+                return haystack.includes(queryText);
+            });
+
+            if (!filtered.length) {
+                dom.reservationsTbody.innerHTML = `<tr><td colspan="7">No matching reservations found. Picked-up items are in Active Loans.</td></tr>`;
+                return;
+            }
+
+            dom.reservationsTbody.innerHTML = filtered.map((r) => {
+                const borrower = getBorrowerName(r);
+                const email = getBorrowerEmail(r) || "No Gmail";
+                const bookTitle = getBookTitle(r);
+                const scheduled = formatDateISO(r.pickup_date || r.scheduled_pickup);
+                const isPending = normalizeReservationStatus(r.status) === "pending";
+                const bookUnavail = isPending && isBookCurrentlyUnavailable(r);
+                const norm = bookUnavail ? "unavailable" : normalizeReservationStatus(r.status);
+                const badge = getReservationBadge(norm);
+                const reasonText = norm === "unavailable"
+                    ? (r.status_reason || UNAVAILABLE_REASON)
+                    : "";
+
+                let actionHtml = "";
+                if (norm === "cancelled") {
+                    actionHtml = `<button type="button" class="btn-secondary" disabled>Cancelled</button>`;
+                } else if (norm === "unavailable") {
+                    actionHtml = `<button type="button" class="btn-secondary" disabled>Unavailable</button>`;
+                } else if (norm === "approved") {
+                    actionHtml = `<button type="button" class="btn-primary" data-pickup-id="${esc(r.id)}">Confirm Pickup</button>`;
+                } else {
+                    actionHtml = `<button type="button" class="btn-outline" data-approve-res-id="${esc(r.id)}">Approve Reservation</button>`;
+                }
+
+                return `
+                    <tr>
+                        <td data-label="Name">${esc(borrower)}</td>
+                        <td data-label="Gmail">${esc(email)}</td>
+                        <td data-label="Book"><strong>${esc(bookTitle)}</strong></td>
+                        <td data-label="Scheduled Pickup">${esc(scheduled)}</td>
+                        <td data-label="Actual Picked Up">-</td>
+                        <td data-label="Status">
+                            <span class="pill ${badge.pillClass}">${esc(badge.label)}</span>
+                            ${reasonText ? `<span class="status-note">${esc(reasonText)}</span>` : ""}
+                        </td>
+                        <td data-label="Action">${actionHtml}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        async function executeApproveReservation(resId, resItem, btn) {
+            const bookTitle = getBookTitle(resItem);
+
+            if (isBookCurrentlyUnavailable(resItem)) {
+                btn.disabled = true;
+                btn.textContent = "Updating...";
+                try {
+                    await markReservationAsUnavailableDoc(resItem);
+                    renderReservations();
+                    showPopupNotification(
+                        "err",
+                        `Cannot approve "${bookTitle}": book is Unavailable. Status updated to Unavailable for the student.`
+                    );
+                } catch (err) {
+                    console.error("Unavailable update error:", err);
+                    showPopupNotification("err", "Failed to update reservation: " + err.message);
+                    btn.disabled = false;
+                    btn.textContent = "Approve Reservation";
+                }
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Approving...";
+
+            try {
+                const approvedStamp = new Date();
+                await updateDoc(doc(db, "reservations", resId), {
+                    status: "approved",
+                    status_reason: "",
+                    approved_at: serverTimestamp()
+                });
+
+                resItem.status = "approved";
+                resItem.status_reason = "";
+                resItem.approved_at = approvedStamp;
+
+                renderReservations();
+                showPopupNotification(
+                    "ok",
+                    `Reservation for "${bookTitle}" is now Approved and ready for pickup.`
+                );
+            } catch (err) {
+                console.error("Approve reservation error:", err);
+                showPopupNotification("err", "Failed to approve reservation: " + err.message);
+                btn.disabled = false;
+                btn.textContent = "Approve Reservation";
+            }
+        }
+
+        async function executeConfirmPickup(resId, resItem, btn, chosenPickupDateStr) {
+            const matchedBook = findMatchedBookForReservation(resItem);
+            const bookTitle = getBookTitle(resItem);
+
+            if (isBookCurrentlyUnavailable(resItem)) {
+                btn.disabled = true;
+                btn.textContent = "Updating...";
+                try {
+                    await markReservationAsUnavailableDoc(resItem);
+                    renderReservations();
+                    showPopupNotification(
+                        "err",
+                        `Cannot confirm pickup: "${bookTitle}" is Unavailable.`
+                    );
+                } catch (err) {
+                    console.error("Unavailable update error:", err);
+                    showPopupNotification("err", "Failed to update reservation: " + err.message);
+                    btn.disabled = false;
+                    btn.textContent = "Confirm Pickup";
+                }
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Confirming...";
+
+            try {
+                const actualPickupDate = parseDateInputAsDate(chosenPickupDateStr);
+                const borrower = getBorrowerName(resItem);
+                const email = getBorrowerEmail(resItem);
+                const linkedBookId = matchedBook?.id || resItem.book_id || resItem.bookId || "";
+
+                await updateDoc(doc(db, "reservations", resId), {
+                    status: "picked_up",
+                    picked_up_at: actualPickupDate
+                });
+
+                if (linkedBookId) {
+                    const currentAvail = Number(matchedBook?.available_copies ?? 1);
+                    const nextAvail = Math.max(0, currentAvail - 1);
+
+                    await updateDoc(doc(db, "books", linkedBookId), {
+                        available_copies: increment(-1),
+                        status: nextAvail <= 0 ? "unavailable" : "available",
+                        available: nextAvail > 0
+                    });
+
+                    if (matchedBook) {
+                        matchedBook.available_copies = nextAvail;
+                        matchedBook.status = nextAvail <= 0 ? "unavailable" : "available";
+                        matchedBook.available = nextAvail > 0;
+                        renderCatalogue();
+                        renderReportLook();
+                    }
+                }
+
+                const loanPayload = {
+                    reservation_id: resId,
+                    user_id: resItem.user_id || "",
+                    full_name: borrower,
+                    gmail: email,
+                    book_id: linkedBookId,
+                    book_title: bookTitle,
+                    picked_up_at: actualPickupDate,
+                    due_date: null,
+                    status: "active"
+                };
+
+                const loanRef = await addDoc(collection(db, "loans"), loanPayload);
+                state.activeLoans.unshift({
+                    id: loanRef.id,
+                    _sourceCollection: "loans",
+                    ...loanPayload
+                });
+
+                resItem.status = "picked_up";
+                resItem.picked_up_at = actualPickupDate;
+
+                await syncUnavailablePendingReservations();
+                renderReservations();
+                renderActiveLoans();
+                showPopupNotification(
+                    "ok",
+                    `Pickup confirmed for "${bookTitle}" (${formatDateISO(actualPickupDate)}). Moved to Active Loans.`
+                );
+            } catch (err) {
+                console.error("Confirm pickup error:", err);
+                showPopupNotification("err", "Failed to confirm pickup: " + err.message);
+                btn.disabled = false;
+                btn.textContent = "Confirm Pickup";
+            }
+        }
+
+        dom.reservationsTbody?.addEventListener("click", (event) => {
+            const approveBtn = event.target.closest("button[data-approve-res-id]");
+            if (approveBtn) {
+                const resId = approveBtn.dataset.approveResId;
+                const resItem = state.reservations.find((item) => item.id === resId);
+                if (!resItem || normalizeReservationStatus(resItem.status) !== "pending") return;
+
+                if (isBookCurrentlyUnavailable(resItem)) {
+                    executeApproveReservation(resId, resItem, approveBtn);
+                    return;
+                }
+
+                openConfirmModal({
+                    title: "Approve Book Reservation",
+                    description: "Mark this reservation as Approved so the borrower can claim the book at the counter.",
+                    detailsHtml: `
+                        <div><strong>Name:</strong> ${esc(getBorrowerName(resItem))}</div>
+                        <div><strong>Book:</strong> ${esc(getBookTitle(resItem))}</div>
+                        <div><strong>Scheduled Pickup:</strong> ${esc(formatDateISO(resItem.pickup_date || resItem.scheduled_pickup))}</div>
+                    `,
+                    confirmLabel: "Approve Reservation",
+                    danger: false,
+                    onConfirm: () => executeApproveReservation(resId, resItem, approveBtn)
+                });
+                return;
+            }
+
+            const pickupBtn = event.target.closest("button[data-pickup-id]");
+            if (pickupBtn) {
+                const resId = pickupBtn.dataset.pickupId;
+                const resItem = state.reservations.find((item) => item.id === resId);
+                if (!resItem || normalizeReservationStatus(resItem.status) === "picked_up") return;
+
+                const scheduledRaw = resItem.pickup_date || resItem.scheduled_pickup;
+                const scheduledIso = formatDateISO(scheduledRaw);
+                const defaultPickupIso = scheduledIso !== "-" ? scheduledIso : formatDateISO(new Date());
+
+                openConfirmModal({
+                    title: "Confirm Book Pickup",
+                    description: "Set or change the actual pickup date below, then confirm to move this item to Active Loans.",
+                    detailsHtml: `
+                        <div><strong>Name:</strong> ${esc(getBorrowerName(resItem))}</div>
+                        <div><strong>Book:</strong> ${esc(getBookTitle(resItem))}</div>
+                        <div><strong>Scheduled Pickup:</strong> ${esc(scheduledIso)}</div>
+                    `,
+                    pickupDateDefault: defaultPickupIso,
+                    confirmLabel: "Confirm Pickup",
+                    danger: false,
+                    onConfirm: (selectedDate) => executeConfirmPickup(resId, resItem, pickupBtn, selectedDate)
+                });
+            }
+        });
+
+        function renderActiveLoans() {
+            if (!dom.loansTbody) return;
+            const filterVal = dom.loanReminderFilter?.value || "ALL";
+            const queryText = String(dom.loanSearchInput?.value || "").trim().toLowerCase();
+
+            const filtered = state.activeLoans.filter((item) => {
+                const isReturned = String(item.status || "").toLowerCase() === "returned";
+                const rem = getReminderStatus(item.due_date || "", item.status);
+
+                if (filterVal === "RETURNED") {
+                    if (!isReturned) return false;
+                } else {
+                    if (isReturned) return false;
+                    if (filterVal !== "ALL" && rem.code !== filterVal) return false;
+                }
+
+                if (!queryText) return true;
+                const haystack = `${getBorrowerName(item)} ${getBorrowerEmail(item)} ${getBookTitle(item)}`.toLowerCase();
+                return haystack.includes(queryText);
+            });
+
+            if (!filtered.length) {
+                dom.loansTbody.innerHTML = `<tr><td colspan="7">No matching loans found.</td></tr>`;
+                return;
+            }
+
+            dom.loansTbody.innerHTML = filtered.map((item) => {
+                const borrower = getBorrowerName(item);
+                const rawEmail = getBorrowerEmail(item);
+                const bookTitle = getBookTitle(item);
+                const pickedUpDisplay = item.picked_up_at ? formatDateISO(item.picked_up_at) : "-";
+                const dueDateVal = item.due_date ? formatDateISO(item.due_date) : "";
+                const isReturned = String(item.status || "").toLowerCase() === "returned";
+                const rem = getReminderStatus(dueDateVal, item.status);
+
+                const reminderBtnHtml = isReturned
+                    ? `<span class="pill pill-avail">Returned</span>`
+                    : rawEmail
+                        ? `<button type="button" class="btn-outline" data-remind-id="${esc(item.id)}">Send Gmail Reminder</button>`
+                        : `<button type="button" class="btn-secondary" disabled>Gmail Required</button>`;
+
+                const returnActionHtml = isReturned
+                    ? `<span class="pill pill-muted">Completed</span>`
+                    : `<button type="button" class="btn-primary" data-return-id="${esc(item.id)}">Mark as Returned</button>`;
+
+                return `
+                    <tr>
+                        <td data-label="Borrower">${esc(borrower)}</td>
+                        <td data-label="Gmail">${esc(rawEmail || "Gmail Required")}</td>
+                        <td data-label="Book"><strong>${esc(bookTitle)}</strong></td>
+                        <td data-label="Picked Up At">${esc(pickedUpDisplay)}</td>
+                        <td data-label="Set Due Date">
+                            <div class="inline-control">
+                                <input type="date" value="${esc(dueDateVal === "-" ? "" : dueDateVal)}" data-due-input="${esc(item.id)}" ${isReturned ? "disabled" : ""}>
+                                <button type="button" class="btn-secondary" data-save-due="${esc(item.id)}" ${isReturned ? "disabled" : ""}>Save Due</button>
+                            </div>
+                        </td>
+                        <td data-label="Reminder Window"><span class="pill ${rem.pillClass}">${esc(rem.label)}</span></td>
+                        <td data-label="Actions">
+                            <div class="inline-control">
+                                ${reminderBtnHtml}
+                                ${returnActionHtml}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        async function executeMarkAsReturned(item, btn) {
+            btn.disabled = true;
+            btn.textContent = "Returning...";
+
+            try {
+                const bookTitle = getBookTitle(item);
+                const linkedBookId = item.book_id || item.bookId || "";
+                const returnedAt = new Date();
+
+                if (item._sourceCollection === "loans") {
+                    await updateDoc(doc(db, "loans", item.id), {
+                        status: "returned",
+                        returned_at: serverTimestamp()
+                    });
+                } else if (item._sourceCollection === "reservations") {
+                    const loanRef = await addDoc(collection(db, "loans"), {
+                        reservation_id: item.id,
+                        user_id: item.user_id || "",
+                        full_name: getBorrowerName(item),
+                        gmail: getBorrowerEmail(item),
+                        book_id: linkedBookId,
+                        book_title: bookTitle,
+                        picked_up_at: item.picked_up_at || serverTimestamp(),
+                        due_date: item.due_date || null,
+                        status: "returned",
+                        returned_at: serverTimestamp()
+                    });
+                    item.id = loanRef.id;
+                    item._sourceCollection = "loans";
+                }
+
+                if (linkedBookId) {
+                    const matchedBook = state.books.find((b) => b.id === linkedBookId);
+                    const totalCopies = Math.max(1, Number(matchedBook?.total_copies ?? 1));
+                    const currentAvail = Math.max(0, Number(matchedBook?.available_copies ?? 0));
+                    const nextAvail = Math.min(totalCopies, currentAvail + 1);
+
+                    await updateDoc(doc(db, "books", linkedBookId), {
+                        available_copies: increment(1),
+                        status: "available",
+                        available: true
+                    });
+
+                    if (matchedBook) {
+                        matchedBook.available_copies = nextAvail;
+                        matchedBook.status = "available";
+                        matchedBook.available = nextAvail > 0;
+                        renderCatalogue();
+                        renderReportLook();
+                    }
+                }
+
+                item.status = "returned";
+                item.returned_at = returnedAt;
+
+                renderActiveLoans();
+                renderReportLook();
+                showPopupNotification(
+                    "ok",
+                    `"${bookTitle}" has been marked as returned and its copy count was updated.`
+                );
+            } catch (err) {
+                console.error("Mark as returned error:", err);
+                showPopupNotification("err", "Failed to mark loan as returned: " + err.message);
+                btn.disabled = false;
+                btn.textContent = "Mark as Returned";
+            }
+        }
+
+        dom.loansTbody?.addEventListener("click", async (event) => {
+            const saveBtn = event.target.closest("button[data-save-due]");
+            if (saveBtn) {
+                const loanId = saveBtn.dataset.saveDue;
+                const inputEl = dom.loansTbody.querySelector(`input[data-due-input="${loanId}"]`);
+                const nextDue = inputEl ? inputEl.value : "";
+                const targetItem = state.activeLoans.find((x) => x.id === loanId);
+                if (!targetItem) return;
+
+                const targetCollection = targetItem._sourceCollection || "loans";
+                const bookTitle = getBookTitle(targetItem);
+
+                saveBtn.disabled = true;
+                saveBtn.textContent = "Saving...";
+                try {
+                    await updateDoc(doc(db, targetCollection, loanId), { due_date: nextDue || null });
+                    targetItem.due_date = nextDue || null;
+                    renderActiveLoans();
+                    showPopupNotification(
+                        "ok",
+                        nextDue
+                            ? `Due date set to ${nextDue} for "${bookTitle}".`
+                            : `Cleared due date for "${bookTitle}".`
+                    );
+                } catch (err) {
+                    console.error("Save due date error:", err);
+                    showPopupNotification("err", "Failed to save due date: " + err.message);
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = "Save Due";
+                }
+                return;
+            }
+
+            const returnBtn = event.target.closest("button[data-return-id]");
+            if (returnBtn) {
+                const item = state.activeLoans.find((x) => x.id === returnBtn.dataset.returnId);
+                if (!item || String(item.status || "").toLowerCase() === "returned") return;
+
+                openConfirmModal({
+                    title: "Confirm Book Return",
+                    description: "Confirm that this borrowed book has been returned to the Learning Commons Center desk.",
+                    detailsHtml: `
+                        <div><strong>Borrower:</strong> ${esc(getBorrowerName(item))}</div>
+                        <div><strong>Book:</strong> ${esc(getBookTitle(item))}</div>
+                        <div><strong>Picked Up At:</strong> ${esc(item.picked_up_at ? formatDateTime(item.picked_up_at) : "-")}</div>
+                    `,
+                    confirmLabel: "Mark as Returned",
+                    danger: false,
+                    onConfirm: () => executeMarkAsReturned(item, returnBtn)
+                });
+                return;
+            }
+
+            const remindBtn = event.target.closest("button[data-remind-id]");
+            if (remindBtn) {
+                const item = state.activeLoans.find((x) => x.id === remindBtn.dataset.remindId);
+                if (!item) return;
+
+                const toEmail = getBorrowerEmail(item);
+                if (!toEmail) return;
+
+                const borrower = getBorrowerName(item);
+                const bookTitle = getBookTitle(item);
+                const dueText = item.due_date ? formatDateISO(item.due_date) : "the scheduled return date";
+
+                const subject = encodeURIComponent(`Library Due Date Reminder: ${bookTitle}`);
+                const body = encodeURIComponent(
+                    `Hello ${borrower},\n\n` +
+                    `This is a reminder from the ZPPSU Learning Commons Center regarding your borrowed book "${bookTitle}".\n` +
+                    `Due Date: ${dueText}\n\n` +
+                    `Please return the book on or before the due date to avoid overdue penalties.\n\n` +
+                    `Thank you,\nZPPSU Learning Commons Center`
+                );
+
+                window.open(
+                    `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(toEmail)}&su=${subject}&body=${body}`,
+                    "_blank"
+                );
+            }
+        });
+
+        async function loadReservationsAndLoans() {
+            try {
+                const [resSnap, loansSnap] = await Promise.all([
+                    getDocs(collection(db, "reservations")),
+                    getDocs(collection(db, "loans"))
+                ]);
+
+                state.reservations = resSnap.docs.map((d) => ({
+                    id: d.id,
+                    _sourceCollection: "reservations",
+                    ...d.data()
+                }));
+
+                const loansFromCollection = loansSnap.docs.map((d) => ({
+                    id: d.id,
+                    _sourceCollection: "loans",
+                    ...d.data()
+                }));
+
+                const existingResIds = new Set(
+                    loansFromCollection.map((l) => l.reservation_id).filter(Boolean)
+                );
+
+                const pickedReservations = state.reservations.filter(
+                    (r) => normalizeReservationStatus(r.status) === "picked_up" && !existingResIds.has(r.id)
+                );
+
+                state.activeLoans = [...loansFromCollection, ...pickedReservations];
+
+                await syncUnavailablePendingReservations();
+                renderReservations();
+                renderActiveLoans();
+                renderReportLook();
+            } catch (err) {
+                console.error("Error loading reservations/loans:", err);
+                if (dom.reservationsTbody) {
+                    dom.reservationsTbody.innerHTML = `<tr><td colspan="7">Unable to load reservations: ${esc(err.message)}</td></tr>`;
+                }
+                if (dom.loansTbody) {
+                    dom.loansTbody.innerHTML = `<tr><td colspan="7">Unable to load active loans: ${esc(err.message)}</td></tr>`;
+                }
+            }
+        }
+
+        dom.reservationStatusFilter?.addEventListener("change", renderReservations);
+        dom.reservationSearchInput?.addEventListener("input", renderReservations);
+        dom.refreshReservationsBtn?.addEventListener("click", loadReservationsAndLoans);
+
+        dom.loanReminderFilter?.addEventListener("change", renderActiveLoans);
+        dom.loanSearchInput?.addEventListener("input", renderActiveLoans);
+        dom.refreshLoansBtn?.addEventListener("click", loadReservationsAndLoans);
+
+        function canonicalizeLabel(value, aliases, fallback = "Unspecified") {
+            const cleaned = String(value || "").replace(/\s+/g, " ").trim();
+            if (!cleaned) return fallback;
+            const lower = cleaned.toLowerCase();
+            for (const { match, canonical } of aliases) {
+                if (match(lower)) return canonical;
+            }
+            return cleaned;
+        }
+
+        const DEPARTMENT_ALIASES = [
+            {
+                match: (low) => low === "cics" || low.includes("information and computing sciences"),
+                canonical: "College of Information and Computing Sciences (CICS)"
+            }
+        ];
+
+        const PROGRAM_ALIASES = [
+            {
+                match: (low) => low === "bsit" || low.includes("information technology"),
+                canonical: "BS in Information Technology (BSIT)"
+            }
+        ];
+
+        function getStudentDept(student) {
+            return canonicalizeLabel(student.department, DEPARTMENT_ALIASES);
+        }
+
+        function getStudentProgram(student) {
+            return canonicalizeLabel(student.program || student.course || student.course_name, PROGRAM_ALIASES);
+        }
+
+        function buildCounts(list, getter) {
+            const counts = new Map();
+            for (const item of list) {
+                const key = getter(item);
+                counts.set(key, (counts.get(key) || 0) + 1);
+            }
+            return counts;
+        }
+
+        function populateFilterSelect(selectEl, allLabel, countsMap, previousValue) {
+            if (!selectEl) return;
+            const keys = Array.from(countsMap.keys()).sort((a, b) => a.localeCompare(b));
+            selectEl.innerHTML =
+                `<option value="ALL">${esc(allLabel)} (${state.students.length})</option>` +
+                keys.map((k) => `<option value="${esc(k)}">${esc(k)} (${countsMap.get(k)})</option>`).join("");
+            selectEl.value = keys.includes(previousValue) ? previousValue : "ALL";
+        }
+
+        function syncStudentFilterDropdowns() {
+            populateFilterSelect(
+                dom.departmentFilter,
+                "All Departments",
+                buildCounts(state.students, getStudentDept),
+                dom.departmentFilter?.value || "ALL"
+            );
+            populateFilterSelect(
+                dom.programFilter,
+                "All Programs / Courses",
+                buildCounts(state.students, getStudentProgram),
+                dom.programFilter?.value || "ALL"
+            );
+        }
+
+        function renderStudentsView() {
+            const selectedDept = dom.departmentFilter?.value || "ALL";
+            const selectedProg = dom.programFilter?.value || "ALL";
+            const q = String(dom.studentSearchInput?.value || "").trim().toLowerCase();
+
+            const filtered = state.students.filter((s) => {
+                const deptVal = getStudentDept(s);
+                const progVal = getStudentProgram(s);
+                if (selectedDept !== "ALL" && deptVal !== selectedDept) return false;
+                if (selectedProg !== "ALL" && progVal !== selectedProg) return false;
+                if (!q) return true;
+                const hay = `${s.id_number || ""} ${s.full_name || ""} ${s.email || ""} ${deptVal} ${progVal}`.toLowerCase();
+                return hay.includes(q);
+            });
+
+            const activeCount = filtered.filter((s) => s.is_active !== false).length;
+
+            if (dom.totalStudentsCount) dom.totalStudentsCount.textContent = String(filtered.length);
+            if (dom.activeStudentsCount) dom.activeStudentsCount.textContent = String(activeCount);
+
+            if (!dom.studentsTbody) return;
+            if (!filtered.length) {
+                dom.studentsTbody.innerHTML = `<tr><td colspan="6">No matching student records found.</td></tr>`;
+                return;
+            }
+
+            dom.studentsTbody.innerHTML = filtered.map((s) => {
+                const active = s.is_active !== false;
+                return `
+                    <tr>
+                        <td data-label="ID Number">${esc(s.id_number || "-")}</td>
+                        <td data-label="Full Name"><strong>${esc(s.full_name || "-")}</strong></td>
+                        <td data-label="Email">${esc(s.email || "-")}</td>
+                        <td data-label="Department">${esc(getStudentDept(s))}</td>
+                        <td data-label="Program / Course">${esc(getStudentProgram(s))}</td>
+                        <td data-label="Status"><span class="pill ${active ? "pill-avail" : "pill-unavail"}">${active ? "Active" : "Inactive"}</span></td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        async function loadStudents() {
+            const snap = await getDocs(query(collection(db, "users"), where("role", "==", "student")));
+            state.students = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            syncStudentFilterDropdowns();
+            renderStudentsView();
+        }
+
+        dom.departmentFilter?.addEventListener("change", renderStudentsView);
+        dom.programFilter?.addEventListener("change", renderStudentsView);
+        dom.studentSearchInput?.addEventListener("input", renderStudentsView);
+        dom.resetStudentFiltersBtn?.addEventListener("click", () => {
+            if (dom.departmentFilter) dom.departmentFilter.value = "ALL";
+            if (dom.programFilter) dom.programFilter.value = "ALL";
+            if (dom.studentSearchInput) dom.studentSearchInput.value = "";
+            renderStudentsView();
+        });
+
+        syncReportFilterControls();
+
+        onAuthStateChanged(auth, async (user) => {
+            if (isLoggingOut) return;
+
+            if (!user) {
+                isVerifiedAdmin = false;
+                window.location.replace(LOGIN_URL);
+                return;
+            }
+
+            try {
+                const userSnap = await getDoc(doc(db, "users", user.uid));
+                const role = String(userSnap.exists() ? (userSnap.data().role || "") : "").trim().toLowerCase();
+
+                if (role !== "admin") {
+                    isVerifiedAdmin = false;
+                    window.location.replace(LOGIN_URL);
+                    return;
+                }
+
+                isVerifiedAdmin = true;
+                lockHistoryToConsole();
+                await Promise.all([loadBooks(), loadReservationsAndLoans(), loadStudents()]);
+            } catch (err) {
+                console.error("Admin verification or load error:", err);
+                showPopupNotification("err", "Unable to verify admin session: " + err.message);
+            }
+        });
+    </script>
+</body>
+</html>

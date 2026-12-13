@@ -1,0 +1,43 @@
+<script type="module">
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+export function guardUserAccess(auth, db, { allowedRoles = [], loginUrl = "../index.html" } = {}) {
+  return new Promise((resolve) => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      unsubscribe();
+
+      if (!user) {
+        window.location.replace(loginUrl);
+        return;
+      }
+
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (!snap.exists()) {
+          window.location.replace(loginUrl);
+          return;
+        }
+
+        const profile = snap.data() || {};
+        if (profile.is_active === false) {
+          window.location.replace(loginUrl);
+          return;
+        }
+
+        const role = String(profile.role || "").trim().toLowerCase();
+        const normalizedAllowed = allowedRoles.map((r) => String(r).trim().toLowerCase());
+
+        if (normalizedAllowed.length > 0 && !normalizedAllowed.includes(role)) {
+          window.location.replace(loginUrl);
+          return;
+        }
+
+        resolve({ user, profile, role });
+      } catch (_) {
+        window.location.replace(loginUrl);
+      }
+    });
+  });
+}
+</script>

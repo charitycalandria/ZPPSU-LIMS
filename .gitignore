@@ -1,0 +1,40 @@
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Firebase & Google Cloud credentials
+.firebase/
+.firebaserc
+.dataconnect/
+*firebase-adminsdk*.json
+serviceAccountKey.json
+*google-services*.json
+GoogleService-Info.plist
+
+# Dependencies & build artifacts
+node_modules/
+vendor/
+build/
+dist/
+coverage/
+.nyc_output/
+
+# Logs & cache
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+firebase-debug*.log
+.npm/
+.eslintcache
+.cache/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

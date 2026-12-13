@@ -1,0 +1,20 @@
+<script type="module">
+import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+export async function writeAuditLog(db, auth, { action, details = "", targetId = "" }) {
+  const currentUser = auth.currentUser;
+
+  try {
+    await addDoc(collection(db, "audit_logs"), {
+      actor_uid: currentUser ? currentUser.uid : null,
+      actor_email: currentUser && currentUser.email ? currentUser.email : "guest",
+      action: String(action || "ACTION").trim(),
+      details: String(details || "").trim(),
+      target_id: String(targetId || "").trim(),
+      page_path: window.location.pathname,
+      created_at: serverTimestamp()
+    });
+  } catch (_) {
+  }
+}
+</script>

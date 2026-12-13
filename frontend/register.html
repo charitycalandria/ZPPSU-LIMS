@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZPPSU LIMS - Borrower Registration</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 30px 16px; color: #222; }
+        .card { max-width: 480px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+        h2 { margin-top: 0; color: #800000; margin-bottom: 16px; }
+        .field { margin-bottom: 14px; }
+        label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        button { width: 100%; background: #800000; color: #fff; border: none; padding: 11px; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #640000; }
+        button:disabled { background: #9ca3af; cursor: not-allowed; }
+        .err { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 6px; margin-bottom: 14px; font-size: 13px; }
+        .ok { background: #dcfce7; color: #166534; padding: 12px; border-radius: 6px; margin-bottom: 14px; font-size: 13px; }
+        .footer-link { text-align: center; margin-top: 14px; font-size: 13px; }
+        .footer-link a { color: #800000; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Borrower Account Registration</h2>
+
+        <div id="errorBox" class="err" style="display:none;"></div>
+        <div id="successBox" class="ok" style="display:none;"></div>
+
+        <form id="registerForm">
+            <div class="field">
+                <label for="role">Role</label>
+                <select id="role" name="role" required>
+                    <option value="student">Student</option>
+                    <option value="staff">Faculty / Staff</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="school_id">ID Number</label>
+                <input type="text" id="school_id" name="school_id" required>
+            </div>
+
+            <div class="field">
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" required>
+            </div>
+
+            <div class="field">
+                <label for="department">Department / College (Required for Student)</label>
+                <input type="text" id="department" name="department" placeholder="e.g. CICS">
+            </div>
+
+            <div class="field">
+                <label for="program">Program / Course (Required for Student)</label>
+                <input type="text" id="program" name="program" placeholder="e.g. BSIT">
+            </div>
+
+            <div class="field">
+                <label for="gmail_address">Gmail Address</label>
+                <input type="email" id="gmail_address" name="gmail_address" placeholder="name@gmail.com" required>
+            </div>
+
+            <div class="field">
+                <label for="password">Password (min. 8 characters)</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <div class="field">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" required>
+            </div>
+
+            <button type="submit" id="submitBtn">Create Borrower Account</button>
+        </form>
+
+        <div class="footer-link">
+            Already have an account? <a href="./index.html">Log in here</a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db } from "./assets/js/firebase-config.js";
+        import { createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+        import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        const form = document.getElementById("registerForm");
+        const errorBox = document.getElementById("errorBox");
+        const successBox = document.getElementById("successBox");
+        const submitBtn = document.getElementById("submitBtn");
+
+        function showErrors(errors) {
+            successBox.style.display = "none";
+            errorBox.innerHTML = `<ul style="margin:0; padding-left:18px;">${errors.map(e => `<li>${e}</li>`).join("")}</ul>`;
+            errorBox.style.display = "block";
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            errorBox.style.display = "none";
+            successBox.style.display = "none";
+
+            const role = document.getElementById("role").value.trim().toLowerCase();
+            const idNumber = document.getElementById("school_id").value.trim();
+            const fullName = document.getElementById("full_name").value.trim();
+            const department = document.getElementById("department").value.trim();
+            const program = document.getElementById("program").value.trim();
+            const email = document.getElementById("gmail_address").value.trim().toLowerCase();
+            const password = document.getElementById("password").value;
+            const confirmPass = document.getElementById("confirm_password").value;
+
+            const errors = [];
+            if (!idNumber) errors.push("ID Number is required.");
+            if (!fullName) errors.push("Full Name is required.");
+            if (!["student", "staff"].includes(role)) errors.push("Please select a valid role (Student or Faculty / Staff).");
+            if (role === "student" && !department) errors.push("Department / College is required for Students.");
+            if (role === "student" && !program) errors.push("Program / Course is required for Students.");
+            if (!/^[^\s@]+@gmail\.com$/i.test(email)) {
+                errors.push("Please enter a valid @gmail.com address for due-date reminders.");
+            }
+            if (password.length < 8) {
+                errors.push("Password must be at least 8 characters long.");
+            } else if (password !== confirmPass) {
+                errors.push("Password and Confirm Password do not match.");
+            }
+
+            if (errors.length > 0) {
+                showErrors(errors);
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Creating Account...";
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const uid = userCredential.user.uid;
+
+                await setDoc(doc(db, "users", uid), {
+                    id_number: idNumber,
+                    full_name: fullName,
+                    role: role,
+                    department: department || null,
+                    program: program || null,
+                    email: email,
+                    is_active: true,
+                    created_at: serverTimestamp()
+                });
+
+                successBox.textContent = "Your borrower account has been created successfully! You can now log in.";
+                successBox.style.display = "block";
+                form.reset();
+            } catch (err) {
+                if (err.code === "auth/email-already-in-use") {
+                    showErrors(["This Gmail address is already registered. Try logging in or clicking Forgot password."]);
+                } else {
+                    showErrors([`Registration failed (${err.code || "error"}): ${err.message}`]);
+                }
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Create Borrower Account";
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Commons Center - LIMS Login</title>
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #f4f6f9;
+            overflow-x: hidden;
+        }
+        .topbar {
+            background: #ffffff;
+            border-bottom: 4px solid #7a0c0c;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 2;
+            flex-shrink: 0;
+        }
+        .topbar img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .brand-title {
+            line-height: 1.08;
+            color: #5a0707;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+        .brand-title .main { font-size: 22px; letter-spacing: 0.3px; }
+        .brand-title .sub { font-size: 12px; letter-spacing: 0.3px; }
+
+        .hero {
+            flex: 1;
+            min-height: 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: url("./assets/img/zppsu-lims.jpg") center bottom / cover no-repeat;
+        }
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.05), rgba(115, 12, 12, 0.55));
+        }
+        .login-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 345px;
+            background: rgba(112, 16, 16, 0.88);
+            border-radius: 24px;
+            padding: 20px 24px 18px;
+            color: #ffffff;
+            text-align: center;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+            backdrop-filter: blur(3px);
+        }
+        .card-logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 8px;
+            display: block;
+            border: 2px solid rgba(255,255,255,0.65);
+        }
+        .card-heading {
+            margin: 0 0 14px;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            line-height: 1.3;
+            text-transform: uppercase;
+        }
+        .input-pill {
+            display: flex;
+            align-items: center;
+            background: rgba(235, 232, 232, 0.92);
+            border-radius: 999px;
+            padding: 8px 14px;
+            margin-bottom: 10px;
+            color: #4b5563;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .input-pill span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: 8px;
+            white-space: nowrap;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+        }
+        .input-pill svg {
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: #374151;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .input-pill input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            color: #111827;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .toggle-pass-btn {
+            background: none;
+            border: none;
+            color: #374151;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 0 0 0 6px;
+            white-space: nowrap;
+        }
+        .btn-login {
+            width: 100%;
+            border: none;
+            border-radius: 999px;
+            background: #f5c42c;
+            color: #111827;
+            font-size: 14px;
+            font-weight: 800;
+            padding: 9px;
+            margin-top: 2px;
+            cursor: pointer;
+        }
+        .btn-login:hover { background: #e3b219; }
+        .btn-login:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .small-link {
+            display: inline-block;
+            margin: 8px 0 10px;
+            color: #ffffff;
+            font-size: 11px;
+            text-decoration: underline;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        .small-link:disabled { opacity: 0.7; cursor: not-allowed; }
+        .btn-create {
+            display: block;
+            width: 100%;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #111827;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 9px;
+            text-decoration: none;
+        }
+        .btn-create:hover { background: #f3f4f6; }
+        .help-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #ffffff;
+            font-size: 11px;
+            text-decoration: underline;
+        }
+        .msg-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+        .msg-info {
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <img src="./assets/img/zppsu-logo.png" alt="ZPPSU Logo">
+        <img src="./assets/img/learning-commons-logo.png" alt="Learning Commons Logo">
+        <div class="brand-title">
+            <div class="main">Learning Commons Center</div>
+            <div class="sub">Library Information Management System</div>
+        </div>
+    </header>
+
+    <main class="hero">
+        <div class="login-card">
+            <img src="./assets/img/learning-commons-logo.png" alt="LIMS Crest" class="card-logo">
+            <h1 class="card-heading">Library Information<br>Management System</h1>
+
+            <div id="msgBox" style="display:none;" role="alert"></div>
+
+            <form id="loginForm">
+                <div class="input-pill">
+                    <span>
+                        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
+                        EMAIL:
+                    </span>
+                    <input type="email" id="emailInput" placeholder="yourname@gmail.com" autocomplete="email" required>
+                </div>
+
+                <div class="input-pill">
+                    <span>
+                        <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                        PASSWORD:
+                    </span>
+                    <input type="password" id="passwordInput" autocomplete="current-password" required>
+                    <button type="button" id="togglePassBtn" class="toggle-pass-btn">Show</button>
+                </div>
+
+                <button type="submit" id="loginBtn" class="btn-login">Log in</button>
+            </form>
+
+            <button type="button" id="forgotBtn" class="small-link">Forgot password</button>
+
+            <a href="./register.html" class="btn-create">Create Account</a>
+
+            <a href="#" id="helpLink" class="help-link">Need Help</a>
+        </div>
+    </main>
+
+    <script type="module">
+        import { auth, db } from "./assets/js/firebase-config.js";
+        import {
+            signInWithEmailAndPassword,
+            sendPasswordResetEmail,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+        import {
+            doc,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        const ADMIN_DASHBOARD_URL = "./admin/dashboard.html";
+        const BORROWER_DASHBOARD_URL = "./borrower/dashboard.html";
+
+        const dom = {
+            loginForm: document.getElementById("loginForm"),
+            emailInput: document.getElementById("emailInput"),
+            passwordInput: document.getElementById("passwordInput"),
+            togglePassBtn: document.getElementById("togglePassBtn"),
+            msgBox: document.getElementById("msgBox"),
+            loginBtn: document.getElementById("loginBtn"),
+            forgotBtn: document.getElementById("forgotBtn"),
+            helpLink: document.getElementById("helpLink")
+        };
+
+        let isRedirecting = false;
+
+        function showMessage(text, type = "error") {
+            dom.msgBox.className = type === "info" ? "msg-info" : "msg-error";
+            dom.msgBox.textContent = text;
+            dom.msgBox.style.display = "block";
+        }
+
+        function clearMessage() {
+            dom.msgBox.textContent = "";
+            dom.msgBox.style.display = "none";
+        }
+
+        function getAuthErrorMessage(err) {
+            switch (err?.code) {
+                case "auth/invalid-email":
+                    return "Please enter a valid Gmail address.";
+                case "auth/too-many-requests":
+                    return "Too many failed attempts. Please try again later or reset your password.";
+                default:
+                    return "Invalid Gmail or password. Please check your credentials and try again.";
+            }
+        }
+
+        function getResetErrorMessage(err) {
+            switch (err?.code) {
+                case "auth/invalid-email":
+                    return "Invalid email format. Please enter a valid @gmail.com address.";
+                case "auth/too-many-requests":
+                    return "Too many reset requests. Please wait a few minutes and try again.";
+                default:
+                    return "Unable to send reset email: " + (err?.message || "Unknown error");
+            }
+        }
+
+        async function redirectByRole(user) {
+            if (isRedirecting) return;
+
+            const userSnap = await getDoc(doc(db, "users", user.uid));
+            const profile = userSnap.exists() ? userSnap.data() : {};
+
+            if (profile.is_active === false) {
+                await signOut(auth);
+                showMessage("This account is inactive. Please contact the Learning Commons Center desk.");
+                return;
+            }
+
+            isRedirecting = true;
+            const role = String(profile.role || "student").trim().toLowerCase();
+            const targetUrl = (role === "admin" || role === "staff") ? ADMIN_DASHBOARD_URL : BORROWER_DASHBOARD_URL;
+            window.location.replace(targetUrl);
+        }
+
+        dom.togglePassBtn?.addEventListener("click", () => {
+            const isHidden = dom.passwordInput.type === "password";
+            dom.passwordInput.type = isHidden ? "text" : "password";
+            dom.togglePassBtn.textContent = isHidden ? "Hide" : "Show";
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("timeout") === "1") {
+            showMessage("Your staff session expired after 15 minutes of inactivity. Please log in again.");
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user && !isRedirecting) {
+                try {
+                    await redirectByRole(user);
+                } catch (err) {
+                    console.error("Auth state redirect error:", err);
+                }
+            }
+        });
+
+        dom.loginForm?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearMessage();
+
+            const email = dom.emailInput.value.trim().toLowerCase();
+            const password = dom.passwordInput.value;
+
+            if (!email || !password) {
+                showMessage("Please enter your Gmail address and password.");
+                return;
+            }
+
+            dom.loginBtn.disabled = true;
+            dom.loginBtn.textContent = "Logging in...";
+
+            try {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                await redirectByRole(cred.user);
+            } catch (err) {
+                showMessage(getAuthErrorMessage(err));
+            } finally {
+                if (!isRedirecting) {
+                    dom.loginBtn.disabled = false;
+                    dom.loginBtn.textContent = "Log in";
+                }
+            }
+        });
+
+        dom.forgotBtn?.addEventListener("click", async () => {
+            clearMessage();
+            const email = dom.emailInput.value.trim().toLowerCase();
+
+            if (!email || !email.includes("@")) {
+                showMessage("Please type your Gmail address in the EMAIL field first, then click Forgot password.");
+                dom.emailInput.focus();
+                return;
+            }
+
+            dom.forgotBtn.disabled = true;
+            dom.forgotBtn.textContent = "Sending reset link...";
+
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showMessage(`Password reset link sent to ${email}. Check your Inbox or Spam folder.`, "info");
+            } catch (err) {
+                showMessage(getResetErrorMessage(err));
+            } finally {
+                dom.forgotBtn.disabled = false;
+                dom.forgotBtn.textContent = "Forgot password";
+            }
+        });
+
+        dom.helpLink?.addEventListener("click", (e) => {
+            e.preventDefault();
+            showMessage("For account assistance or access issues, please visit the Learning Commons Center desk or click Create Account.", "info");
+        });
+    </script>
+</body>
+</html>

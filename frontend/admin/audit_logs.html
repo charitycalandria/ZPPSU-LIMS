@@ -1,0 +1,73 @@
+<?php
+require_once '../../backend/middleware/auth_guard.php';
+requireRole('admin');
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Logs - ZPPSU LIMS</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-brand">
+      <img src="../assets/img/zppsu-logo.png" alt="ZPPSU Logo">
+      <span>ZPPSU Learning Commons</span>
+    </div>
+    <nav class="navbar-links">
+      <a href="dashboard.php">Dashboard</a>
+      <a href="audit_logs.php" class="active">Audit Logs</a>
+      <a href="../../backend/api/logout.php" class="logout-link">Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>System Audit Logs</h1>
+      <p>Chronological record of catalog and transaction activities</p>
+    </div>
+
+    <div class="card">
+      <h2>Activity Trail</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Performed By</th>
+              <th>Action</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody">
+            <tr><td colspan="4">Loading audit trail...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { db } from '../assets/js/firebase-config.js';
+    import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const snap = await getDocs(query(collection(db, "audit_logs"), orderBy("timestamp", "desc")));
+    const tbody = document.getElementById('logsBody');
+    tbody.innerHTML = snap.empty ? '<tr><td colspan="4">No audit logs recorded yet.</td></tr>' : '';
+
+    snap.forEach(d => {
+      const l = d.data();
+      const timeStr = l.timestamp ? l.timestamp.toDate().toLocaleString() : 'Just now';
+      tbody.innerHTML += `
+        <tr>
+          <td>${timeStr}</td>
+          <td>${l.user}</td>
+          <td><strong>${l.action}</strong></td>
+          <td>${l.details}</td>
+        </tr>`;
+    });
+  </script>
+</body>
+</html>

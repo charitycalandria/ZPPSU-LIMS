@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Learning Commons Center LIMS</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f5f5;
+            color: #1f2937;
+            overflow-x: hidden;
+        }
+
+        /* Top Maroon Header */
+        .topbar {
+            background: #6d0707;
+            color: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .brand-logos {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .brand-left img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #ffffff;
+        }
+        .brand-text {
+            min-width: 0;
+        }
+        .brand-text .main {
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            line-height: 1.08;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .brand-text .sub {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            opacity: 0.95;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .btn-logout-top {
+            background: #ffffff;
+            color: #6d0707;
+            border: none;
+            border-radius: 6px;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.14s ease, color 0.14s ease;
+        }
+        .btn-logout-top:hover {
+            background: #f3f4f6;
+        }
+
+        /* Main Two-Column Shell */
+        .shell-wrap {
+            max-width: 1240px;
+            margin: 22px auto 40px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 240px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* Left Navigation Card */
+        .left-nav-card {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 12px 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5e7eb;
+            position: sticky;
+            top: 84px;
+        }
+        .left-nav-user {
+            padding: 8px 12px 12px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .left-nav-user strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 900;
+            color: #111827;
+            word-break: break-word;
+        }
+        .left-nav-user span {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #6b7280;
+            margin-top: 2px;
+            word-break: break-word;
+        }
+        .nav-item-btn {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-radius: 7px;
+            padding: 11px 13px;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #1f2937;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            transition: background 0.14s ease, color 0.14s ease;
+        }
+        .nav-item-btn:hover {
+            background: #f3f4f6;
+        }
+        .nav-item-btn.active {
+            background: #fdf2f2;
+            color: #6d0707;
+        }
+        .nav-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 8px 6px;
+        }
+
+        /* Right Content Area */
+        .right-content-col {
+            min-width: 0;
+        }
+        .view-pane {
+            display: none;
+        }
+        .view-pane.active {
+            display: block;
+        }
+
+        .panel-card {
+            background: #ffffff;
+            border: 1.5px solid #6d0707;
+            border-radius: 8px;
+            padding: 20px 22px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+        }
+        .panel-card:last-child {
+            margin-bottom: 0;
+        }
+        .panel-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .panel-title {
+            margin: 0 0 16px;
+            font-size: 20px;
+            font-weight: 900;
+            color: #111827;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .panel-title-row .panel-title {
+            margin-bottom: 0;
+        }
+
+        /* Search Bar */
+        .search-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            align-items: stretch;
+        }
+        .search-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 2px solid #1f2937;
+            border-radius: 10px;
+            padding: 0 14px;
+            min-height: 44px;
+            min-width: 0;
+        }
+        .search-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            background: #fdf2f2;
+            margin-right: 10px;
+            color: #6d0707;
+            flex-shrink: 0;
+        }
+        .search-icon svg {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .search-prefix {
+            font-weight: 800;
+            font-size: 13px;
+            color: #111827;
+            margin-right: 8px;
+            white-space: nowrap;
+        }
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            min-width: 0;
+            font-size: 13px;
+            color: #111827;
+            background: transparent;
+        }
+        .search-btns {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .btn-search {
+            background: #6d0707;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 0 22px;
+            min-height: 44px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-search:hover { background: #530505; }
+        .btn-clear {
+            background: #4b5563;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 0 16px;
+            min-height: 44px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-clear:hover { background: #374151; }
+
+        /* Search Results Panel */
+        .search-results-panel {
+            display: none;
+            background: #ffffff;
+            border: 1.5px solid #6d0707;
+            border-radius: 8px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+        .search-results-panel.open { display: block; }
+        .search-results-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #111827;
+            text-transform: uppercase;
+        }
+        .result-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 12px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            background: #fafafa;
+        }
+        .result-card:last-child { margin-bottom: 0; }
+        .result-title { font-size: 15px; font-weight: 800; color: #111827; }
+        .result-meta { font-size: 12px; color: #4b5563; margin-top: 3px; line-height: 1.45; }
+        .result-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .pickup-input {
+            padding: 7px 9px;
+            border: 1px solid #9ca3af;
+            border-radius: 6px;
+            font-size: 12px;
+            background: #ffffff;
+            min-height: 36px;
+        }
+
+        /* Stat Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #ffffff;
+            border-radius: 6px;
+            padding: 15px 14px 16px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid #6d0707;
+        }
+        .stat-card.loan { border-top-color: #1e15d3; }
+        .stat-card.due { border-top-color: #eab308; }
+        .stat-card.overdue { border-top-color: #dc2626; }
+        .stat-card.returned { border-top-color: #16a34a; }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #374151;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-size: 36px;
+            font-weight: 900;
+            color: #111827;
+            line-height: 1.05;
+        }
+
+        /* Loans + Reservations Split */
+        .dashboard-split {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 310px;
+            gap: 18px;
+            align-items: start;
+        }
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            text-align: left;
+            font-size: 13px;
+            font-weight: 800;
+            color: #111827;
+            padding: 10px 8px;
+            border-bottom: 1.5px solid #e5e7eb;
+            white-space: nowrap;
+        }
+        th:last-child, td:last-child { text-align: center; }
+        td {
+            padding: 11px 8px;
+            font-size: 13px;
+            color: #374151;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        tr.overdue-row { background: #fff8f8; }
+
+        .status-due { color: #ca8a04; font-weight: 800; }
+        .status-borrowed { color: #1d4ed8; font-weight: 800; }
+        .status-returned { color: #16a34a; font-weight: 800; }
+        .status-overdue {
+            color: #b91c1c;
+            font-weight: 900;
+            background: #fee2e2;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .res-badge {
+            display: inline-block;
+            padding: 3px 7px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .res-pending { background: #fef3c7; color: #92400e; }
+        .res-approved { background: #dcfce7; color: #166534; }
+        .res-rejected { background: #fee2e2; color: #991b1b; }
+
+        .btn-reserve {
+            background: #6d0707;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 14px;
+            min-height: 36px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-reserve:hover { background: #530505; }
+        .btn-reserve:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .btn-link-subtle {
+            background: #fdf2f2;
+            color: #6d0707;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-link-subtle:hover {
+            background: #fee2e2;
+        }
+
+        /* Compact Expand/Collapse My Reservations Card */
+        .compact-res-panel {
+            background: #ffffff;
+            border: 1.5px solid #6d0707;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+        .compact-res-panel h3 {
+            margin: 0 0 12px;
+            font-size: 15px;
+            font-weight: 900;
+            color: #111827;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .compact-res-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: #fafafa;
+            margin-bottom: 8px;
+            transition: all 0.15s ease;
+        }
+        .compact-res-item:last-child { margin-bottom: 0; }
+        .compact-res-item.expanded {
+            background: #fffafa;
+            border-color: #6d0707;
+            box-shadow: 0 3px 10px rgba(109, 7, 7, 0.12);
+        }
+        .compact-res-trigger {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 10px 11px;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            text-align: left;
+            cursor: pointer;
+        }
+        .compact-res-left {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+        .compact-res-caret {
+            font-size: 10px;
+            color: #6b7280;
+            flex-shrink: 0;
+        }
+        .compact-res-title {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #111827;
+            line-height: 1.32;
+            word-break: break-word;
+        }
+        .compact-res-item.expanded .compact-res-title {
+            font-size: 13px;
+            color: #6d0707;
+        }
+        .compact-res-details {
+            display: none;
+            padding: 10px 12px 12px;
+            border-top: 1px dashed #d1d5db;
+            font-size: 11.5px;
+            color: #374151;
+            line-height: 1.5;
+            background: #ffffff;
+            border-bottom-left-radius: 6px;
+            border-bottom-right-radius: 6px;
+        }
+        .compact-res-item.expanded .compact-res-details {
+            display: block;
+        }
+        .compact-res-details strong { color: #111827; }
+
+        /* Settings Sections */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .settings-box {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            background: #fafafa;
+        }
+        .settings-box.full-span {
+            grid-column: 1 / -1;
+        }
+        .settings-box-title {
+            margin: 0 0 6px;
+            font-size: 14px;
+            font-weight: 900;
+            color: #111827;
+            text-transform: uppercase;
+        }
+        .settings-box-desc {
+            margin: 0 0 12px;
+            font-size: 12px;
+            color: #4b5563;
+            line-height: 1.45;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 0;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 12.5px;
+        }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { font-weight: 700; color: #4b5563; flex-shrink: 0; }
+        .detail-val { font-weight: 800; color: #111827; text-align: right; word-break: break-word; }
+
+        .form-field { margin-bottom: 12px; }
+        .form-field:last-child { margin-bottom: 0; }
+        .form-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+        .form-field input {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+            background: #ffffff;
+        }
+        .alert-ok {
+            background: #dcfce7;
+            color: #166534;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+        .alert-err {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .guide-list {
+            margin: 8px 0 0;
+            padding-left: 18px;
+            color: #374151;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .guide-list li { margin-bottom: 6px; }
+        .guide-status-line {
+            padding: 7px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+        .guide-status-line:last-child { border-bottom: none; }
+
+        /* Popup Notification Modal */
+        .popup-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 24, 39, 0.56);
+            z-index: 70;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .popup-backdrop.open { display: flex; }
+        .popup-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 10px;
+            border-top: 4px solid #6d0707;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+            padding: 20px;
+            text-align: center;
+        }
+        .popup-card.success { border-top-color: #16a34a; }
+        .popup-card.warn { border-top-color: #dc2626; }
+        .popup-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 999px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 900;
+        }
+        .popup-card.success .popup-badge {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .popup-card.warn .popup-badge {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .popup-card.info .popup-badge {
+            background: #fdf2f2;
+            color: #6d0707;
+        }
+        .popup-title {
+            margin: 0 0 6px;
+            font-size: 17px;
+            font-weight: 900;
+            color: #111827;
+        }
+        .popup-message {
+            margin: 0 0 16px;
+            font-size: 13px;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+        .popup-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 980px) {
+            .shell-wrap {
+                grid-template-columns: 1fr;
+            }
+            .left-nav-card {
+                position: static;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 6px;
+                padding: 10px;
+            }
+            .left-nav-user {
+                width: 100%;
+                margin-bottom: 4px;
+                padding-bottom: 8px;
+            }
+            .nav-item-btn {
+                width: auto;
+                margin-bottom: 0;
+                padding: 9px 12px;
+            }
+            .nav-divider {
+                display: none;
+            }
+            .dashboard-split,
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .shell-wrap {
+                margin: 16px auto 32px;
+                padding: 0 14px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .stat-value {
+                font-size: 34px;
+            }
+            .panel-card {
+                padding: 16px;
+            }
+
+            .table-responsive {
+                overflow-x: visible;
+            }
+            table, thead, tbody, th, tr, td {
+                display: block;
+                width: 100%;
+            }
+            thead {
+                display: none;
+            }
+            tbody tr {
+                border: 1px solid #e5e7eb;
+                border-radius: 6px;
+                background: #fafafa;
+                padding: 10px 12px;
+                margin-bottom: 10px;
+            }
+            tbody tr.overdue-row {
+                border-color: #fca5a5;
+                background: #fff8f8;
+            }
+            tbody tr:last-child { margin-bottom: 0; }
+            td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                padding: 5px 0;
+                border-bottom: 1px solid #f0f2f5;
+                font-size: 12.5px;
+                text-align: right;
+            }
+            td:last-child { border-bottom: none; }
+            td[colspan]::before { content: none; }
+            td[colspan] {
+                justify-content: center;
+                text-align: center;
+                padding: 12px 6px;
+            }
+            td[data-label]::before {
+                content: attr(data-label);
+                font-weight: 800;
+                color: #4b5563;
+                font-size: 11px;
+                text-transform: uppercase;
+                text-align: left;
+                flex-shrink: 0;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .topbar { padding: 10px 14px; }
+            .brand-left { gap: 9px; }
+            .brand-left img { width: 36px; height: 36px; }
+            .brand-text .main { font-size: 15px; }
+            .brand-text .sub { font-size: 9.5px; }
+            .search-row { flex-direction: column; gap: 8px; }
+            .search-prefix { display: none; }
+            .search-btns { width: 100%; }
+            .btn-search { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand-left">
+            <div class="brand-logos">
+                <img src="../assets/img/zppsu-logo.png" alt="ZPPSU Logo">
+                <img src="../assets/img/learning-commons-logo.png" alt="Learning Commons Logo">
+            </div>
+            <div class="brand-text">
+                <div class="main">Learning Commons Center</div>
+                <div class="sub">Library Information Management System</div>
+            </div>
+        </div>
+
+        <button type="button" id="logoutBtn" class="btn-logout-top">Log out</button>
+    </header>
+
+    <!-- Popup Notification Modal -->
+    <div class="popup-backdrop" id="popupModal" aria-hidden="true">
+        <div class="popup-card info" id="popupCard" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+            <div class="popup-badge" id="popupBadge">✓</div>
+            <h4 class="popup-title" id="popupTitle">Notification</h4>
+            <p class="popup-message" id="popupMessage"></p>
+            <div class="popup-actions" id="popupActions">
+                <button type="button" class="btn-reserve" id="popupOkBtn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="shell-wrap">
+        <!-- Left Navigation Column -->
+        <aside class="left-nav-card" aria-label="Borrower Navigation">
+            <div class="left-nav-user">
+                <strong id="navUserName">Loading user...</strong>
+                <span id="navUserMeta">Borrower</span>
+            </div>
+
+            <button type="button" class="nav-item-btn active" data-view="viewDashboard">
+                <span>Dashboard</span>
+            </button>
+            <button type="button" class="nav-item-btn" data-view="viewHistory">
+                <span>Loan History</span>
+            </button>
+            <button type="button" class="nav-item-btn" data-view="viewSettings">
+                <span>Settings</span>
+            </button>
+
+            <div class="nav-divider"></div>
+
+            <button type="button" class="nav-item-btn" data-view="viewQuickGuide">
+                <span>Quick Guide</span>
+            </button>
+            <button type="button" class="nav-item-btn" data-view="viewHelpAbout">
+                <span>Help &amp; About</span>
+            </button>
+        </aside>
+
+        <!-- Right Main Content Area -->
+        <main class="right-content-col">
+            <!-- 1. Dashboard View -->
+            <div id="viewDashboard" class="view-pane active">
+                <form class="search-row" id="searchForm">
+                    <div class="search-box">
+                        <span class="search-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="11" cy="11" r="7"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </span>
+                        <span class="search-prefix">Search by:</span>
+                        <input type="text" id="searchInput" placeholder="Search title, subject, author, or accession no." aria-label="Search by title, subject, author, or accession number">
+                    </div>
+                    <div class="search-btns">
+                        <button type="submit" class="btn-search" id="searchBtn">Search</button>
+                        <button type="button" class="btn-clear" id="clearSearchBtn">Clear</button>
+                    </div>
+                </form>
+
+                <section class="search-results-panel" id="searchResultsPanel">
+                    <div class="search-results-head">
+                        <span id="searchResultsLabel">Search Results</span>
+                        <span id="searchResultsCount">0 found</span>
+                    </div>
+                    <div id="searchResultsList"></div>
+                </section>
+
+                <section class="stats-grid">
+                    <div class="stat-card loan">
+                        <div class="stat-label">Books on Loan</div>
+                        <div class="stat-value" id="statOnLoan">0</div>
+                    </div>
+                    <div class="stat-card due">
+                        <div class="stat-label">Due Tomorrow</div>
+                        <div class="stat-value" id="statDueTomorrow">0</div>
+                    </div>
+                    <div class="stat-card overdue">
+                        <div class="stat-label">Overdue</div>
+                        <div class="stat-value" id="statOverdue">0</div>
+                    </div>
+                    <div class="stat-card returned">
+                        <div class="stat-label">Returned</div>
+                        <div class="stat-value" id="statReturned">0</div>
+                    </div>
+                </section>
+
+                <section class="dashboard-split">
+                    <div class="panel-card">
+                        <h2 class="panel-title">My Active Loans</h2>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Accession No.</th>
+                                        <th>Title</th>
+                                        <th>Borrowed</th>
+                                        <th>Due date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loansTbody">
+                                    <tr>
+                                        <td colspan="5">Loading your active loans...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <aside class="compact-res-panel">
+                        <h3>My Reservations</h3>
+                        <div id="compactReservationsList">Loading reservations...</div>
+                    </aside>
+                </section>
+            </div>
+
+            <!-- 2. Loan History View (Returned Books) -->
+            <div id="viewHistory" class="view-pane">
+                <section class="panel-card">
+                    <div class="panel-title-row">
+                        <h2 class="panel-title">Loan History</h2>
+                        <button type="button" class="btn-link-subtle" id="backToDashboardBtn">← Back to Dashboard</button>
+                    </div>
+                    <p style="margin:0 0 14px; font-size:12.5px; color:#4b5563;">
+                        Completed book loans that have already been returned at the Learning Commons Center counter.
+                    </p>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Accession No.</th>
+                                    <th>Title</th>
+                                    <th>Borrowed</th>
+                                    <th>Due Date</th>
+                                    <th>Returned Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTbody">
+                                <tr>
+                                    <td colspan="6">Loading your loan history...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 3. Settings View -->
+            <div id="viewSettings" class="view-pane">
+                <section class="panel-card">
+                    <h2 class="panel-title">Account Settings</h2>
+                    <div id="settingsAlert"></div>
+
+                    <div class="settings-grid">
+                        <!-- Account Details -->
+                        <div class="settings-box">
+                            <h3 class="settings-box-title">Account Details</h3>
+                            <p class="settings-box-desc">Your registered borrower profile information.</p>
+                            <div class="detail-row">
+                                <span class="detail-label">Full Name</span>
+                                <span class="detail-val" id="accFullName">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Current Email</span>
+                                <span class="detail-val" id="accEmail">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">ID Number</span>
+                                <span class="detail-val" id="accIdNumber">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Role</span>
+                                <span class="detail-val" id="accRole">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Department</span>
+                                <span class="detail-val" id="accDepartment">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Program</span>
+                                <span class="detail-val" id="accProgram">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Change Password -->
+                        <div class="settings-box">
+                            <h3 class="settings-box-title">Change Password</h3>
+                            <p class="settings-box-desc">
+                                Send a password reset link to your email address to set a new password.
+                            </p>
+                            <form id="changePasswordForm">
+                                <div class="form-field">
+                                    <label for="resetEmailInput">Email Address</label>
+                                    <input type="email" id="resetEmailInput" required placeholder="Enter your email address">
+                                </div>
+                                <button type="submit" class="btn-reserve" id="changePasswordBtn" style="width:100%; padding:10px;">
+                                    Send Password Reset Link
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Change Email (Requires Current Password) -->
+                        <div class="settings-box full-span">
+                            <h3 class="settings-box-title">Change Email Address</h3>
+                            <p class="settings-box-desc">
+                                If you can no longer access your current email, enter your <strong>current password</strong> to verify your account and switch to a new email address.
+                            </p>
+                            <form id="changeEmailForm">
+                                <div class="settings-grid">
+                                    <div class="form-field">
+                                        <label for="currentPasswordForEmail">Current Password (Required)</label>
+                                        <input type="password" id="currentPasswordForEmail" required autocomplete="current-password" placeholder="Enter your current password">
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="newEmailInput">New Email Address</label>
+                                        <input type="email" id="newEmailInput" required autocomplete="email" placeholder="Enter new email address">
+                                    </div>
+                                </div>
+                                <div style="margin-top:12px;">
+                                    <button type="submit" class="btn-reserve" id="changeEmailBtn" style="padding:10px 18px;">
+                                        Update Email Address
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 4. Quick Guide View -->
+            <div id="viewQuickGuide" class="view-pane">
+                <section class="panel-card">
+                    <h2 class="panel-title">Quick Guide</h2>
+                    <div class="guide-status-line">
+                        <span class="status-borrowed">Borrowed</span> - Book is currently checked out to your borrower account.
+                    </div>
+                    <div class="guide-status-line">
+                        <span class="status-due">Due</span> - Reminder that the due date is approaching or due tomorrow.
+                    </div>
+                    <div class="guide-status-line">
+                        <span class="status-overdue">Overdue</span> - Past due date; please return or renew at the library desk.
+                    </div>
+                    <div class="guide-status-line">
+                        <span class="status-returned">Returned</span> - Book has been returned at the Learning Commons desk (found in Loan History).
+                    </div>
+                    <div class="guide-status-line">
+                        <span class="res-badge res-pending">Pending</span> - Reservation is awaiting admin approval.
+                    </div>
+                    <div class="guide-status-line">
+                        <span class="res-badge res-approved">Ready to Pickup</span> - Approved and ready to claim at the Learning Commons counter.
+                    </div>
+                    <div class="guide-status-line">
+                        <span class="res-badge res-rejected">Unavailable</span> - No copy is currently available (reserved or checked out by another borrower).
+                    </div>
+                    <p style="margin:14px 0 0; font-size:13px; font-weight:700; color:#111827;">
+                        Note: Borrowing and returning are processed at the Learning Commons Center desk.
+                    </p>
+                </section>
+            </div>
+
+            <!-- 5. Help & About View -->
+            <div id="viewHelpAbout" class="view-pane">
+                <section class="panel-card">
+                    <h2 class="panel-title">Help &amp; About</h2>
+                    <p style="margin:0 0 12px; font-size:13px; line-height:1.6; color:#374151;">
+                        The <strong>Library Information Management System (LIMS)</strong> supports the
+                        <strong>Learning Commons Center</strong> at Zamboanga Peninsula Polytechnic State University (ZPPSU)
+                        by helping students search available books, submit pickup reservations, and track active loans and due dates.
+                    </p>
+
+                    <h3 style="margin:16px 0 6px; font-size:14px; font-weight:900; color:#111827; text-transform:uppercase;">How to Use</h3>
+                    <ol class="guide-list">
+                        <li>Sign in with your individual library account.</li>
+                        <li>Search the book catalogue by title, author, subject, or accession number using the search bar.</li>
+                        <li>Select an available book, choose your pickup date, and reserve it to claim at the Learning Commons Center counter.</li>
+                        <li>Monitor your active loans, due dates, reservations, and returned book history directly from your dashboard.</li>
+                    </ol>
+
+                    <h3 style="margin:18px 0 8px; font-size:14px; font-weight:900; color:#111827; text-transform:uppercase;">Contact Us</h3>
+                    <div class="detail-row">
+                        <span class="detail-label">Library Office</span>
+                        <span class="detail-val">Learning Commons Center, ZPPSU</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Email Support</span>
+                        <span class="detail-val">learningcommons@zppsu.edu.ph</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Operating Hours</span>
+                        <span class="detail-val">Mon – Fri, 8:00 AM – 5:00 PM</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Counter Reminder</span>
+                        <span class="detail-val">Bring ZPPSU Library ID Card</span>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        import { auth, db } from "../assets/js/firebase-config.js";
+        import {
+            onAuthStateChanged,
+            signOut,
+            sendPasswordResetEmail,
+            EmailAuthProvider,
+            reauthenticateWithCredential,
+            updateEmail
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+        import {
+            doc,
+            getDoc,
+            setDoc,
+            collection,
+            query,
+            where,
+            getDocs,
+            addDoc,
+            onSnapshot,
+            Timestamp,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        const navUserName = document.getElementById("navUserName");
+        const navUserMeta = document.getElementById("navUserMeta");
+        const navButtons = document.querySelectorAll(".nav-item-btn[data-view]");
+        const viewPanes = document.querySelectorAll(".view-pane");
+        const logoutBtn = document.getElementById("logoutBtn");
+        const backToDashboardBtn = document.getElementById("backToDashboardBtn");
+
+        const popupModal = document.getElementById("popupModal");
+        const popupCard = document.getElementById("popupCard");
+        const popupBadge = document.getElementById("popupBadge");
+        const popupTitle = document.getElementById("popupTitle");
+        const popupMessage = document.getElementById("popupMessage");
+        const popupActions = document.getElementById("popupActions");
+
+        const settingsAlert = document.getElementById("settingsAlert");
+        const accFullName = document.getElementById("accFullName");
+        const accEmail = document.getElementById("accEmail");
+        const accIdNumber = document.getElementById("accIdNumber");
+        const accRole = document.getElementById("accRole");
+        const accDepartment = document.getElementById("accDepartment");
+        const accProgram = document.getElementById("accProgram");
+
+        const changePasswordForm = document.getElementById("changePasswordForm");
+        const resetEmailInput = document.getElementById("resetEmailInput");
+        const changePasswordBtn = document.getElementById("changePasswordBtn");
+
+        const changeEmailForm = document.getElementById("changeEmailForm");
+        const currentPasswordForEmail = document.getElementById("currentPasswordForEmail");
+        const newEmailInput = document.getElementById("newEmailInput");
+        const changeEmailBtn = document.getElementById("changeEmailBtn");
+
+        const searchForm = document.getElementById("searchForm");
+        const searchInput = document.getElementById("searchInput");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        const searchResultsPanel = document.getElementById("searchResultsPanel");
+        const searchResultsLabel = document.getElementById("searchResultsLabel");
+        const searchResultsCount = document.getElementById("searchResultsCount");
+        const searchResultsList = document.getElementById("searchResultsList");
+        const loansTbody = document.getElementById("loansTbody");
+        const historyTbody = document.getElementById("historyTbody");
+        const compactReservationsList = document.getElementById("compactReservationsList");
+
+        const statOnLoan = document.getElementById("statOnLoan");
+        const statDueTomorrow = document.getElementById("statDueTomorrow");
+        const statOverdue = document.getElementById("statOverdue");
+        const statReturned = document.getElementById("statReturned");
+
+        let currentUser = null;
+        let currentProfile = {};
+        let rawLoansData = [];
+        let rawReservationsData = [];
+        let activeLoansList = [];
+        let returnedLoansList = [];
+        let allBooks = [];
+        let myReservations = [];
+        let expandedReservationIds = new Set();
+        let currentSearchMatches = [];
+
+        let unsubscribeLoans = null;
+        let unsubscribeReservations = null;
+        let initialResLoaded = false;
+        const knownResStatusMap = new Map();
+
+        function esc(val) {
+            return String(val ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function switchView(viewId) {
+            navButtons.forEach((btn) => {
+                btn.classList.toggle("active", btn.getAttribute("data-view") === viewId);
+            });
+            viewPanes.forEach((pane) => {
+                pane.classList.toggle("active", pane.id === viewId);
+            });
+            if (viewId === "viewSettings") {
+                populateAccountDetails();
+            }
+        }
+
+        navButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const target = btn.getAttribute("data-view");
+                if (target) switchView(target);
+            });
+        });
+
+        backToDashboardBtn?.addEventListener("click", () => switchView("viewDashboard"));
+
+        function closePopup() {
+            if (document.activeElement && popupModal?.contains(document.activeElement)) {
+                document.activeElement.blur();
+            }
+            popupModal?.classList.remove("open");
+            popupModal?.setAttribute("aria-hidden", "true");
+        }
+
+        function showPopupNotification({ type = "success", title = "Notification", message = "" }) {
+            if (!popupModal || !popupCard || !popupBadge || !popupTitle || !popupMessage || !popupActions) return;
+            popupCard.classList.remove("success", "warn", "info");
+            popupCard.classList.add(type);
+            popupBadge.textContent = type === "success" ? "✓" : type === "warn" ? "!" : "i";
+            popupTitle.textContent = title;
+            popupMessage.textContent = message;
+            popupActions.innerHTML = `<button type="button" class="btn-reserve" id="popupConfirmOkBtn">OK</button>`;
+            popupModal.classList.add("open");
+            popupModal.setAttribute("aria-hidden", "false");
+
+            document.getElementById("popupConfirmOkBtn")?.addEventListener("click", closePopup);
+        }
+
+        popupModal?.addEventListener("click", (e) => {
+            if (e.target === popupModal) closePopup();
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && popupModal?.classList.contains("open")) {
+                closePopup();
+            }
+        });
+
+        function showSettingsAlert(type, msg) {
+            if (!settingsAlert) return;
+            const cls = type === "ok" ? "alert-ok" : "alert-err";
+            settingsAlert.innerHTML = `<div class="${cls}">${esc(msg)}</div>`;
+        }
+
+        function getActiveEmail() {
+            return String(currentUser?.email || currentProfile.email || currentProfile.gmail_address || "").trim();
+        }
+
+        function populateAccountDetails() {
+            const addr = getActiveEmail() || "-";
+            const programVal = currentProfile.program || currentProfile.course || currentProfile.course_name || "-";
+            if (accFullName) accFullName.textContent = currentProfile.full_name || "-";
+            if (accEmail) accEmail.textContent = addr;
+            if (accIdNumber) accIdNumber.textContent = currentProfile.id_number || "-";
+            if (accRole) accRole.textContent = String(currentProfile.role || "student").toUpperCase();
+            if (accDepartment) accDepartment.textContent = currentProfile.department || "-";
+            if (accProgram) accProgram.textContent = programVal;
+            if (resetEmailInput) resetEmailInput.value = addr === "-" ? "" : addr;
+        }
+
+        changePasswordForm?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const addr = String(resetEmailInput?.value || "").trim().toLowerCase();
+            if (!addr) {
+                showSettingsAlert("err", "Please enter your email address.");
+                return;
+            }
+
+            changePasswordBtn.disabled = true;
+            changePasswordBtn.textContent = "Sending...";
+            try {
+                const actionCodeSettings = {
+                    url: `${window.location.origin}/index.html`,
+                    handleCodeInApp: false
+                };
+                await sendPasswordResetEmail(auth, addr, actionCodeSettings);
+                showSettingsAlert("ok", `Password reset link sent to ${addr}. Check your Inbox and Spam/Junk folder.`);
+            } catch (err) {
+                console.error("Password reset error:", err);
+                const code = err?.code || "";
+                if (code === "auth/user-not-found") {
+                    showSettingsAlert("err", "No Firebase Authentication account found for this email.");
+                } else if (code === "auth/too-many-requests") {
+                    showSettingsAlert("err", "Too many requests. Please wait a few minutes and try again.");
+                } else {
+                    showSettingsAlert("err", err.message || "Unable to send password reset email.");
+                }
+            } finally {
+                changePasswordBtn.disabled = false;
+                changePasswordBtn.textContent = "Send Password Reset Link";
+            }
+        });
+
+        changeEmailForm?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!currentUser || !currentUser.email) {
+                showSettingsAlert("err", "No active authenticated session found. Please log in again.");
+                return;
+            }
+
+            const currentPass = String(currentPasswordForEmail?.value || "");
+            const nextEmail = String(newEmailInput?.value || "").trim().toLowerCase();
+
+            if (!currentPass) {
+                showSettingsAlert("err", "Please enter your current password to verify your identity.");
+                return;
+            }
+            if (!nextEmail || nextEmail === currentUser.email.toLowerCase()) {
+                showSettingsAlert("err", "Please enter a different valid new email address.");
+                return;
+            }
+
+            changeEmailBtn.disabled = true;
+            changeEmailBtn.textContent = "Verifying & Updating...";
+
+            try {
+                const credential = EmailAuthProvider.credential(currentUser.email, currentPass);
+                await reauthenticateWithCredential(currentUser, credential);
+                await updateEmail(currentUser, nextEmail);
+
+                await setDoc(
+                    doc(db, "users", currentUser.uid),
+                    { email: nextEmail },
+                    { merge: true }
+                );
+
+                currentProfile.email = nextEmail;
+                populateAccountDetails();
+                if (currentPasswordForEmail) currentPasswordForEmail.value = "";
+                if (newEmailInput) newEmailInput.value = "";
+
+                showSettingsAlert("ok", `Email address updated to ${nextEmail}. Use this email for future sign-ins.`);
+            } catch (err) {
+                console.error("Change email error:", err);
+                const code = err?.code || "";
+                if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
+                    showSettingsAlert("err", "Incorrect current password. Please try again.");
+                } else if (code === "auth/email-already-in-use") {
+                    showSettingsAlert("err", "That new email address is already registered to another account.");
+                } else if (code === "auth/invalid-email") {
+                    showSettingsAlert("err", "Please enter a valid new email address.");
+                } else if (code === "auth/requires-recent-login") {
+                    showSettingsAlert("err", "Session verification expired. Please log out and log back in, then try again.");
+                } else {
+                    showSettingsAlert("err", err.message || "Unable to update email address.");
+                }
+            } finally {
+                changeEmailBtn.disabled = false;
+                changeEmailBtn.textContent = "Update Email Address";
+            }
+        });
+
+        logoutBtn?.addEventListener("click", async () => {
+            if (unsubscribeLoans) unsubscribeLoans();
+            if (unsubscribeReservations) unsubscribeReservations();
+            await signOut(auth);
+            window.location.href = "../index.html";
+        });
+
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+            const d = String(dateObj.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseDateSafe(val) {
+            if (!val) return null;
+            if (typeof val?.toDate === "function") {
+                const dt = val.toDate();
+                return Number.isNaN(dt.getTime()) ? null : dt;
+            }
+            if (typeof val === "string" && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())) {
+                const [y, m, d] = val.trim().split("-").map(Number);
+                const dt = new Date(y, m - 1, d, 23, 59, 59, 999);
+                return Number.isNaN(dt.getTime()) ? null : dt;
+            }
+            const dt = new Date(val);
+            return Number.isNaN(dt.getTime()) ? null : dt;
+        }
+
+        function formatDisplayDate(val) {
+            const dt = parseDateSafe(val);
+            if (!dt) return val ? String(val) : "-";
+            return dt.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric"
+            });
+        }
+
+        function resolveLoanStatus(item) {
+            const rawStatus = String(item.status || "borrowed").trim().toLowerCase();
+            if (rawStatus === "returned") {
+                return { key: "returned", label: "Returned", cssClass: "status-returned", isDueTomorrow: false };
+            }
+
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+            const tomorrow = new Date(startOfToday);
+            tomorrow.setDate(startOfToday.getDate() + 1);
+            const tomorrowStr = formatDateISO(tomorrow);
+
+            const dueDate = parseDateSafe(item.due_date);
+            let isOverdue = rawStatus === "overdue";
+            let isDueTomorrow = false;
+
+            if (dueDate) {
+                const dueDayStr = formatDateISO(dueDate);
+                const endOfDueDay = new Date(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate(), 23, 59, 59, 999);
+                if (endOfDueDay < startOfToday) {
+                    isOverdue = true;
+                } else if (dueDayStr === tomorrowStr) {
+                    isDueTomorrow = true;
+                }
+            }
+
+            if (isOverdue) {
+                return { key: "overdue", label: "Overdue", cssClass: "status-overdue", isDueTomorrow: false };
+            }
+            if (isDueTomorrow || rawStatus === "due") {
+                return { key: "due", label: "Due", cssClass: "status-due", isDueTomorrow: isDueTomorrow };
+            }
+            return { key: "borrowed", label: "Borrowed", cssClass: "status-borrowed", isDueTomorrow: false };
+        }
+
+        function normalizeResStatus(statusVal) {
+            return String(statusVal || "pending").trim().toLowerCase();
+        }
+
+        function isApprovedStatus(st) {
+            return st === "approved" || st === "ready_to_pickup" || st === "ready to pickup";
+        }
+
+        function isPickedUpStatus(st) {
+            return st === "picked_up" || st === "picked up" || st === "borrowed";
+        }
+
+        function isUnavailableStatus(st) {
+            return st === "unavailable" || st === "out_of_stock" || st === "no_copy" || st === "disapproved" || st === "declined";
+        }
+
+        function isPickedUpReservation(res) {
+            return isPickedUpStatus(normalizeResStatus(res?.status));
+        }
+
+        function isCancelledReservation(res) {
+            const st = normalizeResStatus(res?.status);
+            return st === "cancelled" || st === "canceled";
+        }
+
+        function isActiveBorrowerReservation(res) {
+            return !isPickedUpReservation(res) && !isCancelledReservation(res);
+        }
+
+        function getReservationForBook(bookId) {
+            return myReservations.find((r) => {
+                if (r.book_id !== bookId || !isActiveBorrowerReservation(r)) return false;
+                return !isUnavailableStatus(normalizeResStatus(r.status));
+            }) || null;
+        }
+
+        function getPickupReadinessInfo(statusText, customReason = "") {
+            const low = normalizeResStatus(statusText);
+            if (isApprovedStatus(low)) {
+                return {
+                    cls: "res-approved",
+                    badgeText: "Ready to Pickup",
+                    pickupLabel: "Available to Pick Up",
+                    guideText: "Approved and ready to claim at the Learning Commons Center counter."
+                };
+            }
+            if (isUnavailableStatus(low)) {
+                return {
+                    cls: "res-rejected",
+                    badgeText: "Unavailable",
+                    pickupLabel: "Requested Pick Up",
+                    guideText: customReason || "Unavailable — no copy is currently available because another borrower reserved or checked out the copy."
+                };
+            }
+            if (low === "rejected" || low === "cancelled") {
+                return {
+                    cls: "res-rejected",
+                    badgeText: low.charAt(0).toUpperCase() + low.slice(1),
+                    pickupLabel: "Requested Pick Up",
+                    guideText: "Not available for pickup."
+                };
+            }
+            return {
+                cls: "res-pending",
+                badgeText: "Pending",
+                pickupLabel: "Available to Pick Up Date",
+                guideText: "Pending admin approval before pickup."
+            };
+        }
+
+        function renderActiveLoans(items) {
+            if (!loansTbody) return;
+            if (!items.length) {
+                loansTbody.innerHTML = `<tr><td colspan="5">No active borrowed books right now.</td></tr>`;
+                return;
+            }
+
+            const sorted = [...items].sort((a, b) => {
+                const sa = resolveLoanStatus(a).key === "overdue" ? 0 : 1;
+                const sb = resolveLoanStatus(b).key === "overdue" ? 0 : 1;
+                return sa - sb;
+            });
+
+            loansTbody.innerHTML = sorted.map((item) => {
+                const st = resolveLoanStatus(item);
+                const title = item.title || item.book_title || "-";
+                const rowClass = st.key === "overdue" ? "overdue-row" : "";
+
+                return `
+                    <tr class="${rowClass}">
+                        <td data-label="Accession No.">${esc(item.accession_no || "-")}</td>
+                        <td data-label="Title"><strong>${esc(title)}</strong></td>
+                        <td data-label="Borrowed">${esc(formatDisplayDate(item.borrowed_date || item.picked_up_at))}</td>
+                        <td data-label="Due date">${esc(formatDisplayDate(item.due_date))}</td>
+                        <td data-label="Status"><span class="${st.cssClass}">${esc(st.label)}</span></td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function renderHistoryLoans(items) {
+            if (!historyTbody) return;
+            if (!items.length) {
+                historyTbody.innerHTML = `<tr><td colspan="6">No returned books in your history yet.</td></tr>`;
+                return;
+            }
+
+            const sorted = [...items].sort((a, b) => {
+                const da = parseDateSafe(a.returned_date || a.returned_at || a.due_date || a.borrowed_date)?.getTime() || 0;
+                const db = parseDateSafe(b.returned_date || b.returned_at || b.due_date || b.borrowed_date)?.getTime() || 0;
+                return db - da;
+            });
+
+            historyTbody.innerHTML = sorted.map((item) => {
+                const title = item.title || item.book_title || "-";
+                const returnedVal = item.returned_date || item.returned_at || item.updated_at || null;
+
+                return `
+                    <tr>
+                        <td data-label="Accession No.">${esc(item.accession_no || "-")}</td>
+                        <td data-label="Title"><strong>${esc(title)}</strong></td>
+                        <td data-label="Borrowed">${esc(formatDisplayDate(item.borrowed_date || item.picked_up_at))}</td>
+                        <td data-label="Due Date">${esc(formatDisplayDate(item.due_date))}</td>
+                        <td data-label="Returned Date">${esc(formatDisplayDate(returnedVal))}</td>
+                        <td data-label="Status"><span class="status-returned">Returned</span></td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function renderCompactReservations(items) {
+            if (!compactReservationsList) return;
+            const activeReservations = items.filter(isActiveBorrowerReservation);
+
+            if (!activeReservations.length) {
+                compactReservationsList.innerHTML = `<div style="font-size:12px; color:#6b7280;">No active reservations. Picked-up books appear in My Active Loans.</div>`;
+                return;
+            }
+
+            compactReservationsList.innerHTML = activeReservations.map((res, i) => {
+                const info = getPickupReadinessInfo(res.status, res.status_reason);
+                const title = res.title || res.book_title || "Untitled";
+                const availableDate = res.available_to_pickup_date || res.pickup_date;
+                const key = String(res.id || i);
+                const isExpanded = expandedReservationIds.has(key);
+
+                return `
+                    <div class="compact-res-item ${isExpanded ? "expanded" : ""}" id="compactResItem_${i}">
+                        <button type="button" class="compact-res-trigger" data-idx="${i}" data-key="${esc(key)}" aria-expanded="${isExpanded ? "true" : "false"}">
+                            <span class="compact-res-left">
+                                <span class="compact-res-caret">${isExpanded ? "▾" : "▸"}</span>
+                                <span class="compact-res-title">${esc(title)}</span>
+                            </span>
+                            <span class="res-badge ${info.cls}">${esc(info.badgeText)}</span>
+                        </button>
+                        <div class="compact-res-details">
+                            <div><strong>${esc(info.pickupLabel)}:</strong> ${esc(formatDisplayDate(availableDate))}</div>
+                            <div><strong>Accession No.:</strong> ${esc(res.accession_no || "-")}</div>
+                            <div style="margin-top:4px; color:#4b5563;">${esc(info.guideText)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            compactReservationsList.querySelectorAll(".compact-res-trigger").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const idx = btn.getAttribute("data-idx");
+                    const key = String(btn.getAttribute("data-key") || idx);
+                    const card = document.getElementById(`compactResItem_${idx}`);
+                    const caret = btn.querySelector(".compact-res-caret");
+                    if (!card) return;
+
+                    const nowExpanded = card.classList.toggle("expanded");
+                    if (nowExpanded) {
+                        expandedReservationIds.add(key);
+                    } else {
+                        expandedReservationIds.delete(key);
+                    }
+                    btn.setAttribute("aria-expanded", nowExpanded ? "true" : "false");
+                    if (caret) caret.textContent = nowExpanded ? "▾" : "▸";
+                });
+            });
+        }
+
+        function updateStats(items) {
+            let onLoan = 0;
+            let dueTomorrow = 0;
+            let overdue = 0;
+            let returned = 0;
+
+            for (const item of items) {
+                const st = resolveLoanStatus(item);
+                if (st.key === "returned") {
+                    returned++;
+                } else {
+                    onLoan++;
+                    if (st.key === "overdue") {
+                        overdue++;
+                    }
+                    if (st.isDueTomorrow) {
+                        dueTomorrow++;
+                    }
+                }
+            }
+
+            if (statOnLoan) statOnLoan.textContent = String(onLoan);
+            if (statDueTomorrow) statDueTomorrow.textContent = String(dueTomorrow);
+            if (statOverdue) statOverdue.textContent = String(overdue);
+            if (statReturned) statReturned.textContent = String(returned);
+        }
+
+        function syncLoansAndReservationsUI() {
+            const existingLoanResIds = new Set(
+                rawLoansData.map((l) => l.reservation_id).filter(Boolean)
+            );
+
+            const movedFromReservations = rawReservationsData
+                .filter((r) => isPickedUpReservation(r) && !existingLoanResIds.has(r.id))
+                .map((r) => ({
+                    id: `res_${r.id}`,
+                    reservation_id: r.id,
+                    user_id: r.user_id,
+                    accession_no: r.accession_no || "-",
+                    title: r.title || r.book_title || "Untitled",
+                    borrowed_date: r.picked_up_at || r.pickup_date || new Date(),
+                    due_date: r.due_date || null,
+                    status: "borrowed"
+                }));
+
+            const combinedLoans = [...rawLoansData, ...movedFromReservations];
+
+            activeLoansList = combinedLoans.filter((item) => resolveLoanStatus(item).key !== "returned");
+            returnedLoansList = combinedLoans.filter((item) => resolveLoanStatus(item).key === "returned");
+            myReservations = rawReservationsData.filter(isActiveBorrowerReservation);
+
+            updateStats(combinedLoans);
+            renderHistoryLoans(returnedLoansList);
+            applySearchFilter();
+        }
+
+        function renderSearchResults() {
+            const q = String(searchInput?.value || "").trim();
+            if (!q) {
+                searchResultsPanel?.classList.remove("open");
+                if (searchResultsList) searchResultsList.innerHTML = "";
+                return;
+            }
+
+            const ql = q.toLowerCase();
+            currentSearchMatches = allBooks.filter((book) => {
+                const hay = `${book.title || ""} ${book.book_title || ""} ${book.subject || ""} ${book.author || ""} ${book.accession_no || ""}`.toLowerCase();
+                return hay.includes(ql);
+            });
+
+            searchResultsPanel?.classList.add("open");
+            if (searchResultsLabel) searchResultsLabel.textContent = `Search Results for "${q}"`;
+            if (searchResultsCount) searchResultsCount.textContent = `${currentSearchMatches.length} found`;
+
+            if (!searchResultsList) return;
+
+            if (!currentSearchMatches.length) {
+                searchResultsList.innerHTML = `<div style="font-size:13px; color:#4b5563;">No books matched your search.</div>`;
+                return;
+            }
+
+            const defaultDate = formatDateISO(new Date());
+
+            searchResultsList.innerHTML = currentSearchMatches.map((book, idx) => {
+                const title = book.title || book.book_title || "Untitled";
+                const copies = Number(book.available_copies ?? book.total_copies ?? 0);
+                const rawSt = String(book.status || "available").toLowerCase();
+                const isAvail = (rawSt === "available" || book.available === true) && copies > 0;
+                const existingRes = getReservationForBook(book.id);
+
+                let actionBlock = "";
+                if (existingRes) {
+                    const info = getPickupReadinessInfo(existingRes.status, existingRes.status_reason);
+                    const pickupText = existingRes.pickup_date ? formatDisplayDate(existingRes.pickup_date) : "-";
+                    actionBlock = `
+                        <span class="res-badge ${info.cls}">${esc(info.badgeText)}</span>
+                        <span style="font-size:12px; color:#374151;">Pick up: <strong>${esc(pickupText)}</strong></span>
+                    `;
+                } else if (isAvail) {
+                    actionBlock = `
+                        <label for="pickupDate_${idx}" style="font-size:11px; font-weight:700; color:#374151;">Pick up date:</label>
+                        <input type="date" class="pickup-input" id="pickupDate_${idx}" value="${esc(defaultDate)}" min="${esc(defaultDate)}">
+                        <button type="button" class="btn-reserve" data-idx="${idx}">Reserve</button>
+                    `;
+                } else {
+                    actionBlock = `<span class="res-badge res-rejected">Unavailable</span>`;
+                }
+
+                return `
+                    <div class="result-card">
+                        <div>
+                            <div class="result-title">${esc(title)}</div>
+                            <div class="result-meta">
+                                Author: <strong>${esc(book.author || "-")}</strong> •
+                                Subject: <strong>${esc(book.subject || "General")}</strong> •
+                                Acc No.: <strong>${esc(book.accession_no || "-")}</strong> •
+                                <span class="${isAvail ? "status-returned" : "status-overdue"}">${isAvail ? `Available (${copies})` : "Unavailable"}</span>
+                            </div>
+                        </div>
+                        <div class="result-actions">
+                            ${actionBlock}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            searchResultsList.querySelectorAll(".btn-reserve").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    if (!currentUser) return;
+                    const idx = Number(btn.getAttribute("data-idx"));
+                    const book = currentSearchMatches[idx];
+                    if (!book) return;
+
+                    const dateEl = document.getElementById(`pickupDate_${idx}`);
+                    const pickupDateStr = String(dateEl?.value || "").trim();
+                    if (!pickupDateStr) {
+                        showPopupNotification({
+                            type: "warn",
+                            title: "Pickup Date Required",
+                            message: "Please select a pickup date before reserving this book."
+                        });
+                        return;
+                    }
+
+                    const studentEmail = getActiveEmail();
+                    if (!studentEmail) {
+                        showPopupNotification({
+                            type: "warn",
+                            title: "Email Required",
+                            message: "No email address is linked to your account for reservation reminders."
+                        });
+                        return;
+                    }
+
+                    const bookTitle = book.title || book.book_title || "Untitled";
+                    const pickupTimestamp = Timestamp.fromDate(new Date(`${pickupDateStr}T09:00:00`));
+
+                    btn.disabled = true;
+                    btn.textContent = "Reserving...";
+
+                    try {
+                        const docRef = await addDoc(collection(db, "reservations"), {
+                            user_id: currentUser.uid,
+                            full_name: String(currentProfile.full_name || studentEmail),
+                            email: studentEmail,
+                            department: String(currentProfile.department || "General"),
+                            book_id: book.id,
+                            title: bookTitle,
+                            accession_no: book.accession_no || "",
+                            pickup_date: pickupTimestamp,
+                            status: "Pending",
+                            created_at: serverTimestamp()
+                        });
+
+                        knownResStatusMap.set(docRef.id, "pending");
+
+                        showPopupNotification({
+                            type: "success",
+                            title: "Reservation Submitted!",
+                            message: `"${bookTitle}" has been reserved for pickup on ${formatDisplayDate(pickupDateStr)} (Status: Pending).`
+                        });
+                    } catch (err) {
+                        console.error("Reserve error:", err);
+                        showPopupNotification({
+                            type: "warn",
+                            title: "Reservation Failed",
+                            message: err.message || "Failed to save reservation. Please try again."
+                        });
+                        btn.disabled = false;
+                        btn.textContent = "Reserve";
+                    }
+                });
+            });
+        }
+
+        function applySearchFilter() {
+            const q = String(searchInput?.value || "").trim().toLowerCase();
+            if (!q) {
+                renderActiveLoans(activeLoansList);
+                renderCompactReservations(myReservations);
+                renderSearchResults();
+                return;
+            }
+
+            const filteredLoans = activeLoansList.filter((item) => {
+                const stLabel = resolveLoanStatus(item).label.toLowerCase();
+                const hay = `${item.title || ""} ${item.book_title || ""} ${item.subject || ""} ${item.author || ""} ${item.accession_no || ""} ${stLabel}`.toLowerCase();
+                return hay.includes(q);
+            });
+
+            const filteredReservations = myReservations.filter((res) => {
+                if (!isActiveBorrowerReservation(res)) return false;
+                const hay = `${res.title || ""} ${res.book_title || ""} ${res.accession_no || ""} ${res.status || ""}`.toLowerCase();
+                return hay.includes(q);
+            });
+
+            renderActiveLoans(filteredLoans);
+            renderCompactReservations(filteredReservations);
+            renderSearchResults();
+        }
+
+        searchForm?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            applySearchFilter();
+        });
+
+        searchInput?.addEventListener("input", () => {
+            applySearchFilter();
+        });
+
+        clearSearchBtn?.addEventListener("click", () => {
+            if (searchInput) searchInput.value = "";
+            renderActiveLoans(activeLoansList);
+            renderCompactReservations(myReservations);
+            renderSearchResults();
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = "../index.html";
+                return;
+            }
+
+            currentUser = user;
+
+            try {
+                const userSnap = await getDoc(doc(db, "users", user.uid));
+                currentProfile = userSnap.exists() ? userSnap.data() : {};
+                if (navUserName) navUserName.textContent = currentProfile.full_name || user.email || "User";
+                if (navUserMeta) {
+                    navUserMeta.textContent = `${String(currentProfile.role || "student").toUpperCase()}${currentProfile.id_number ? " • " + currentProfile.id_number : ""}`;
+                }
+                populateAccountDetails();
+
+                const booksSnap = await getDocs(collection(db, "books"));
+                allBooks = booksSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+                // 1. Real-time listener para sa Loans
+                if (unsubscribeLoans) unsubscribeLoans();
+                const loansQuery = query(collection(db, "loans"), where("user_id", "==", user.uid));
+                unsubscribeLoans = onSnapshot(loansQuery, (snapshot) => {
+                    rawLoansData = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+                    syncLoansAndReservationsUI();
+                }, (err) => {
+                    console.error("Loans listener error:", err);
+                    if (loansTbody) {
+                        loansTbody.innerHTML = `<tr><td colspan="5">Unable to load loans right now.</td></tr>`;
+                    }
+                });
+
+                // 2. Real-time listener para sa Reservations + Status Change Notification
+                if (unsubscribeReservations) unsubscribeReservations();
+                initialResLoaded = false;
+                knownResStatusMap.clear();
+
+                const resQuery = query(collection(db, "reservations"), where("user_id", "==", user.uid));
+                unsubscribeReservations = onSnapshot(resQuery, (snapshot) => {
+                    rawReservationsData = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+                    snapshot.docs.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        const resId = docSnap.id;
+                        const newStatus = normalizeResStatus(data.status);
+                        const prevStatus = knownResStatusMap.get(resId);
+                        const bookTitle = data.title || data.book_title || "your reserved book";
+                        const pickupDate = formatDisplayDate(data.available_to_pickup_date || data.pickup_date);
+
+                        if (initialResLoaded && prevStatus !== undefined && prevStatus !== newStatus) {
+                            if (!isApprovedStatus(prevStatus) && isApprovedStatus(newStatus)) {
+                                expandedReservationIds.add(resId);
+                                showPopupNotification({
+                                    type: "success",
+                                    title: "Reservation Approved — Ready to Pickup!",
+                                    message: `"${bookTitle}" has been approved by the admin and is ready for pickup (${pickupDate}) at the Learning Commons Center counter.`
+                                });
+                            } else if (!isPickedUpStatus(prevStatus) && isPickedUpStatus(newStatus)) {
+                                showPopupNotification({
+                                    type: "info",
+                                    title: "Book Picked Up — Added to My Loans",
+                                    message: `"${bookTitle}" has been marked as picked up and moved to your My Active Loans list.`
+                                });
+                            } else if (!isUnavailableStatus(prevStatus) && isUnavailableStatus(newStatus)) {
+                                expandedReservationIds.add(resId);
+                                showPopupNotification({
+                                    type: "warn",
+                                    title: "Reservation Unavailable",
+                                    message: data.status_reason || `"${bookTitle}" is now Unavailable because no copies are currently available.`
+                                });
+                            } else if (newStatus === "rejected") {
+                                showPopupNotification({
+                                    type: "warn",
+                                    title: "Reservation Rejected",
+                                    message: `Your reservation for "${bookTitle}" was declined by the admin. Please check with the Learning Commons desk.`
+                                });
+                            }
+                        } else if (!initialResLoaded && isUnavailableStatus(newStatus)) {
+                            expandedReservationIds.add(resId);
+                        }
+
+                        knownResStatusMap.set(resId, newStatus);
+                    });
+
+                    initialResLoaded = true;
+                    syncLoansAndReservationsUI();
+                }, (err) => {
+                    console.error("Reservations listener error:", err);
+                    if (compactReservationsList) {
+                        compactReservationsList.innerHTML = `<div style="font-size:12px; color:#dc2626;">Unable to load reservations right now.</div>`;
+                    }
+                });
+
+            } catch (err) {
+                console.error(err);
+                if (loansTbody) {
+                    loansTbody.innerHTML = `<tr><td colspan="5">Unable to load loans right now.</td></tr>`;
+                }
+                if (compactReservationsList) {
+                    compactReservationsList.innerHTML = `<div style="font-size:12px; color:#dc2626;">Unable to load reservations right now.</div>`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

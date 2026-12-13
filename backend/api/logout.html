@@ -1,0 +1,8 @@
+<script type="module">
+import { signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+export async function logoutUser(auth, redirectUrl = "../index.html") {
+  await signOut(auth);
+  window.location.replace(redirectUrl);
+}
+</script>
